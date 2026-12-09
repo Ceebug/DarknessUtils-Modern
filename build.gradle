@@ -31,7 +31,8 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
     // Separate optional mods; do not bundle either dependency into the output JAR.
     implementation "maven.modrinth:yacl:${project.yacl_version}"
-    implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+    implementation(project.findProperty("modmenu_dependency") ?: "com.terraformersmc:modmenu:${project.modmenu_version}")
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 }
 
 def modVersion = project.version.toString()
@@ -80,4 +81,16 @@ publishing {
             from components.java
         }
     }
+}
+
+
+tasks.register("runProductionClientSmoke", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    // Run the built production JAR with the real Fabric launcher, not Loom's dev classpath.
+    mods.from(fileTree("build/libs") {
+        include("*.jar")
+        exclude("*-sources.jar")
+    })
+    mods.from(configurations.productionRuntimeMods)
+    runDir = file("build/smoke-run")
+    useXVFB = true
 }
