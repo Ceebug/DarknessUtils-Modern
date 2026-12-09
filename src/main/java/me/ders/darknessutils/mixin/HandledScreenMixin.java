@@ -65,10 +65,35 @@ public abstract class HandledScreenMixin {
         }
     }
 
-    @Inject(method = "extractSlots", at = @At("TAIL"))
-    private void darknessutils$drawLockedSlotOverlays(
+    // 26.3 passes mouse coordinates to extractSlots.
+    @Inject(
+            method = "extractSlots(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V",
+            at = @At("TAIL"),
+            require = 0
+    )
+    private void darknessutils$drawLockedSlotOverlays26_3(
             GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci
     ) {
+        if (!SharedConstants.getCurrentVersion().id().startsWith("26.4")) {
+            darknessutils$drawLockedSlotOverlays(graphics);
+        }
+    }
+
+    // 26.4 removed the mouse-coordinate parameters from extractSlots.
+    @Inject(
+            method = "extractSlots(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            at = @At("TAIL"),
+            require = 0
+    )
+    private void darknessutils$drawLockedSlotOverlays26_4(
+            GuiGraphicsExtractor graphics, CallbackInfo ci
+    ) {
+        if (SharedConstants.getCurrentVersion().id().startsWith("26.4")) {
+            darknessutils$drawLockedSlotOverlays(graphics);
+        }
+    }
+
+    private void darknessutils$drawLockedSlotOverlays(GuiGraphicsExtractor graphics) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || !DarknessUtils.CONFIG.doSlotLocking()) return;
 
