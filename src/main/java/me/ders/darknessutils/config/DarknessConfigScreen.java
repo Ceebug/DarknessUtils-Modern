@@ -12,6 +12,7 @@ import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import me.ders.darknessutils.DarknessUtils;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 
 import java.awt.Color;
 import java.util.function.Consumer;
@@ -27,7 +28,7 @@ public final class DarknessConfigScreen {
                 .save(config::save);
 
         ConfigCategory.Builder general = ConfigCategory.createBuilder()
-                .name(Component.translatable("config.darknessutils.category.general"));
+                .name(tabName("\uE000", "config.darknessutils.category.general"));
         general.option(boolOption("slot_locking", config.doSlotLocking,
                 config::doSlotLocking, value -> config.doSlotLocking = value));
         general.option(boolOption("lock_sounds", config.playLockSounds,
@@ -35,7 +36,7 @@ public final class DarknessConfigScreen {
         builder.category(general.build());
 
         ConfigCategory.Builder warnings = ConfigCategory.createBuilder()
-                .name(Component.translatable("config.darknessutils.category.warnings"));
+                .name(tabName("\uE001", "config.darknessutils.category.warnings"));
         warnings.group(warningGroup("low_durability_warning", () -> config.lowDurabilityWarningEnabled,
                 value -> config.lowDurabilityWarningEnabled = value,
                 () -> config.lowDurabilityWarningThresholdPercent,
@@ -48,7 +49,7 @@ public final class DarknessConfigScreen {
         builder.category(warnings.build());
 
         ConfigCategory.Builder highlighting = ConfigCategory.createBuilder()
-                .name(Component.translatable("config.darknessutils.category.highlighting"));
+                .name(tabName("\uE002", "config.darknessutils.category.highlighting"));
         highlighting.option(boolOption("boss_highlights", config.showBossHighlights,
                 config::showBossHighlights, value -> config.showBossHighlights = value));
         highlighting.group(bossGroup("skeleton_king", config.skeletonKingOptions));
@@ -144,7 +145,7 @@ public final class DarknessConfigScreen {
                 .build();
     }
 
-    private static Component label(String id) {
+    private static Component tabName(String glyph, String translationKey) {\n        Identifier font = Identifier.fromNamespaceAndPath("darknessutils", "icons");\n        return Component.literal(glyph + " ").withStyle(style -> style.withFont(font))\n                .append(Component.translatable(translationKey));\n    }\n\n    private static Component label(String id) {
         return Component.translatable("config.darknessutils.option." + id);
     }
 }
