@@ -1,18 +1,22 @@
 package me.ders.darknessutils;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import me.ders.darknessutils.config.DarknessConfigScreen;\nimport me.ders.darknessutils.config.DarknessModSettings;
+import me.ders.darknessutils.config.DarknessConfigScreen;
+import me.ders.darknessutils.config.DarknessModSettings;
 import me.ders.darknessutils.features.HealthWarning;
 import me.ders.darknessutils.features.LowDurabilityWarning;
 import me.ders.darknessutils.features.SlotLocking;
-import net.fabricmc.api.ClientModInitializer;\nimport net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.KeyMapping;\nimport net.minecraft.client.Minecraft;\nimport net.minecraft.commands.Commands;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.commands.Commands;
 import net.minecraft.resources.Identifier;
 
 import java.nio.file.Files;
