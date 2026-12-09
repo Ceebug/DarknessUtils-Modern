@@ -1,8 +1,7 @@
 package me.ders.darknessutils.mixin;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.tabs.MenuTabBar;
-import net.minecraft.client.gui.components.tabs.TabButton;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -16,9 +15,8 @@ public abstract class YaclTabButtonMixin {
     @Inject(method = "extractWidgetRenderState", at = @At("TAIL"))
     private void darknessutils$drawConfigTabIcon(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
                                                   float partialTick, CallbackInfo ci) {
-        TabButton button = (TabButton) (Object) this;
-        Component title = button.tab().getTabTitle();
-        String name = title.getString();
+        AbstractWidget button = (AbstractWidget) (Object) this;
+        String name = button.getMessage().getString();
         String texture = switch (name) {
             case "     Slot locking" -> "LocksTabIcon.png";
             case "     Warnings" -> "WarningsTabIcon.png";
