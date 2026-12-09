@@ -8,8 +8,6 @@ An updated fork of [@DersWasTaken](https://github.com/derswastaken)'s [DarknessU
 >
 >**You can check if it has been [here](https://www.autcraft.com/wiki/approved_mods).**
 
----
-
 ### Features:
 - Everything in the original DarknessUtils Mod.
 - Newer config screen.
