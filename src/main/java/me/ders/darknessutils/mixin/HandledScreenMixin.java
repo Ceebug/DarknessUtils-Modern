@@ -3,7 +3,6 @@ package me.ders.darknessutils.mixin;
 import me.ders.darknessutils.DarknessUtils;
 import me.ders.darknessutils.features.SlotLocking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -43,17 +42,14 @@ public abstract class HandledScreenMixin {
     }
 
     @Inject(method = "extractSlots", at = @At("TAIL"))
-    private void darknessutils$drawLockedSlotOverlays(GuiGraphicsExtractor graphics,
-                                                       int mouseX, int mouseY, CallbackInfo ci) {
+    private void darknessutils$drawLockedSlotOverlays(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || !DarknessUtils.CONFIG.doSlotLocking()) return;
 
         Inventory inventory = client.player.getInventory();
         for (Slot slot : menu.slots) {
             if (slot.container == inventory && SlotLocking.isLocked(slot.getContainerSlot())) {
-                graphics.blit(RenderPipelines.GUI_TEXTURED,
-                        Identifier.fromNamespaceAndPath("darknessutils", "lock_overlay.png"),
-                        slot.x, slot.y, 0.0F, 0.0F, 16, 16, 256, 256, 256, 256);
+                LockOverlayRenderer.draw(graphics, slot.x, slot.y);
             }
         }
     }
