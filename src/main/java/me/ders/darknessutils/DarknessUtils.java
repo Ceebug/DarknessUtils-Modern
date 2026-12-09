@@ -9,7 +9,6 @@ import me.ders.darknessutils.features.SlotLocking;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -48,6 +47,7 @@ public class DarknessUtils implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        System.getLogger("DarknessUtils").log(System.Logger.Level.INFO, "DarknessUtils client initialized");
         lockBinding = registerKey("key.slotlock", InputConstants.KEY_LALT);
         fixBinding = registerKey("key.fix", InputConstants.KEY_G);
         healBinding = registerKey("key.heal", InputConstants.KEY_H);
@@ -79,8 +79,6 @@ public class DarknessUtils implements ClientModInitializer {
         });
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> SlotLocking.handleJoinWorld());
-        ClientLifecycleEvents.CLIENT_STARTED.register(client ->
-                org.spongepowered.asm.mixin.MixinEnvironment.getCurrentEnvironment().audit());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             long now = System.currentTimeMillis();
             if (now - lastDirtyCheck <= 2000) return;
