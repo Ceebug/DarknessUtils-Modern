@@ -145,7 +145,14 @@ public final class DarknessConfigScreen {
                 .build();
     }
 
-    private static Component tabName(String glyph, String translationKey) {\n        Identifier font = Identifier.fromNamespaceAndPath("darknessutils", "icons");\n        return Component.literal(glyph + " ").withStyle(style -> style.withFont(font))\n                .append(Component.translatable(translationKey));\n    }\n\n    private static Component label(String id) {
+    private static Component tabName(String glyph, String translationKey) {
+        Identifier font = Identifier.fromNamespaceAndPath("darknessutils", "icons");
+        return Component.literal(glyph).withStyle(style -> style.withFont(font))
+                .append(Component.literal(" "))
+                .append(Component.translatable(translationKey));
+    }
+
+    private static Component label(String id) {
         return Component.translatable("config.darknessutils.option." + id);
     }
 }
