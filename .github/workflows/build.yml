@@ -1,4 +1,5 @@
 name: Build and Test
+# A passing build is not considered sufficient: both production clients must start.
 
 on:
   push:
