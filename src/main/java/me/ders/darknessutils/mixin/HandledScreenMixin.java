@@ -3,9 +3,11 @@ package me.ders.darknessutils.mixin;
 import me.ders.darknessutils.DarknessUtils;
 import me.ders.darknessutils.features.SlotLocking;
 import net.minecraft.client.Minecraft;
+import com.mojang.blaze3d.pipeline.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
@@ -42,7 +44,9 @@ public abstract class HandledScreenMixin {
         if (client.player == null || !DarknessUtils.CONFIG.doSlotLocking()) return;
         Inventory inventory = client.player.getInventory();
         if (slot.container == inventory && SlotLocking.isLocked(slot.getContainerSlot())) {
-            graphics.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x88000000);
+            graphics.blit(RenderPipelines.GUI_TEXTURED,
+                    Identifier.fromNamespaceAndPath("darknessutils", "lock_overlay.png"),
+                    slot.x, slot.y, 0.0F, 0.0F, 16, 16, 256, 256);
         }
     }
 
