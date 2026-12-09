@@ -8,6 +8,7 @@ import me.ders.darknessutils.features.LowDurabilityWarning;
 import me.ders.darknessutils.features.SlotLocking;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -16,7 +17,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.Commands;
 import net.minecraft.resources.Identifier;
 
 import java.nio.file.Files;
@@ -53,11 +53,11 @@ public class DarknessUtils implements ClientModInitializer {
         healBinding = registerKey("key.heal", InputConstants.KEY_H);
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                dispatcher.register(Commands.literal("darkness")
-                        .then(Commands.literal("config")
+                dispatcher.register(ClientCommands.literal("darkness")
+                        .then(ClientCommands.literal("config")
                                 .executes(context -> {
-                                    Minecraft.getInstance().setScreen(
-                                            DarknessConfigScreen.create(Minecraft.getInstance().screen)
+                                    Minecraft.getInstance().gui.setScreen(
+                                            DarknessConfigScreen.create(Minecraft.getInstance().gui.screen())
                                     );
                                     return 1;
                                 })
