@@ -10,9 +10,7 @@
     "HandledScreenAccessor",
     "HudMixin",
     "ScreenHandlerMixin",
-    "SlotMixin",
-    "YaclCategoryTabMixin",
-    "YaclTabButtonMixin"
+    "SlotMixin"
   ],
   "client": [],
   "injectors": {
