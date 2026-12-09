@@ -36,17 +36,20 @@ dependencies {
 
 def modVersion = project.version.toString()
 def modMinecraftVersion = project.minecraft_version.toString()
+def modMinecraftVersionRange = project.minecraft_version_range.toString()
 def modLoaderVersion = project.loader_version.toString()
 
 processResources {
     inputs.property "version", modVersion
     inputs.property "minecraft_version", modMinecraftVersion
+    inputs.property "minecraft_version_range", modMinecraftVersionRange
     inputs.property "loader_version", modLoaderVersion
 
     filesMatching("fabric.mod.json") {
         expand(
             "version": modVersion,
             "minecraft_version": modMinecraftVersion,
+            "minecraft_version_range": modMinecraftVersionRange,
             "loader_version": modLoaderVersion
         )
     }
