@@ -2,11 +2,11 @@ package me.ders.darknessutils.mixin;
 
 import me.ders.darknessutils.DarknessUtils;
 import me.ders.darknessutils.features.SlotLocking;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -17,6 +17,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.lang.reflect.Method;
 
 @Mixin(AbstractContainerScreen.class)
 public abstract class HandledScreenMixin {
@@ -34,15 +36,39 @@ public abstract class HandledScreenMixin {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
 
-        Slot slot = ((HandledScreenAccessor) this).darknessutils$getHoveredSlotWidget().slot();
+        Slot slot = darknessutils$getHoveredSlotCompat();
         if (slot != null && slot.container == client.player.getInventory()) {
             SlotLocking.toggleSlot(slot.getContainerSlot());
             cir.setReturnValue(true);
         }
     }
 
+    /**
+     * 26.3 returns a Slot directly; 26.4 wraps the hovered slot in SlotWidget.
+     * Reflection keeps both paths in this one shared source set.
+     */
+    private Slot darknessutils$getHoveredSlotCompat() {
+        try {
+            Method getter = AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot");
+            getter.setAccessible(true);
+            Object hovered = getter.invoke(this);
+            if (hovered == null) return null;
+
+            if (SharedConstants.getCurrentVersion().id().startsWith("26.4")) {
+                Method slotGetter = hovered.getClass().getMethod("slot");
+                return (Slot) slotGetter.invoke(hovered);
+            }
+
+            return (Slot) hovered;
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not retrieve the hovered inventory slot.", exception);
+        }
+    }
+
     @Inject(method = "extractSlots", at = @At("TAIL"))
-    private void darknessutils$drawLockedSlotOverlays(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+    private void darknessutils$drawLockedSlotOverlays(
+            GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo ci
+    ) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || !DarknessUtils.CONFIG.doSlotLocking()) return;
 

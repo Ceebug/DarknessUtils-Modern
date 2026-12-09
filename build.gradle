@@ -90,9 +90,6 @@ publishing {
     }
 }
 
-
-sourceSets.main.java.srcDir("src/main/java${project.minecraft_version.replace('.', '_')}")
-
 tasks.register("runProductionClientSmoke", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
     // Run the built production JAR with the real Fabric launcher, not Loom's dev classpath.
     mods.from(fileTree("build/libs") {

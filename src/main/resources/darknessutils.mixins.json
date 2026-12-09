@@ -7,7 +7,6 @@
     "GlowingMixin",
     "ClientPlayerEntityMixin",
     "HandledScreenMixin",
-    "HandledScreenAccessor",
     "HudMixin",
     "ScreenHandlerMixin",
     "SlotMixin"
