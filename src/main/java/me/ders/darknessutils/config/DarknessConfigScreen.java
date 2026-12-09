@@ -12,6 +12,7 @@ import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import me.ders.darknessutils.DarknessUtils;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
 import java.awt.Color;
@@ -147,7 +148,7 @@ public final class DarknessConfigScreen {
 
     private static Component tabName(String glyph, String translationKey) {
         Identifier font = Identifier.fromNamespaceAndPath("darknessutils", "icons");
-        return Component.literal(glyph).withStyle(style -> style.withFont(font))
+        return Component.literal(glyph).withStyle(style -> style.withFont(new FontDescription.Resource(font)))
                 .append(Component.literal(" "))
                 .append(Component.translatable(translationKey));
     }
