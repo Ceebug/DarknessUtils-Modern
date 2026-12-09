@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - port-26.3-build
+      - fix-lock-overlay-and-config-tab-icons
   pull_request:
   workflow_dispatch:
 
