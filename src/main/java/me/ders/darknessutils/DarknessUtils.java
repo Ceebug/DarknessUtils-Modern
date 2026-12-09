@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import java.nio.file.Files;
@@ -56,9 +57,33 @@ public class DarknessUtils implements ClientModInitializer {
                 dispatcher.register(ClientCommands.literal("darkness")
                         .then(ClientCommands.literal("config")
                                 .executes(context -> {
-                                    Minecraft.getInstance().gui.setScreen(
-                                            DarknessConfigScreen.create(Minecraft.getInstance().gui.screen())
-                                    );
+                                    Minecraft client = Minecraft.getInstance();
+                                    var source = context.getSource();
+
+                                    if (!FabricLoader.getInstance().isModLoaded("yet_another_config_lib_v3")) {
+                                        source.sendFeedback(Component.translatable(
+                                                "message.darknessutils.config.yacl_missing"
+                                        ));
+                                        return 0;
+                                    }
+
+                                    // Defer screen changes until command/chat processing has finished.
+                                    client.execute(() -> {
+                                        try {
+                                            client.gui.setScreen(
+                                                    DarknessConfigScreen.create(client.gui.screen())
+                                            );
+                                        } catch (LinkageError | RuntimeException exception) {
+                                            System.getLogger("DarknessUtils").log(
+                                                    System.Logger.Level.ERROR,
+                                                    "Could not open the config screen because YACL failed to load correctly",
+                                                    exception
+                                            );
+                                            source.sendFeedback(Component.translatable(
+                                                    "message.darknessutils.config.yacl_missing"
+                                            ));
+                                        }
+                                    });
                                     return 1;
                                 })
                         )
