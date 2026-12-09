@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 
-version = "v${project.mod_version}+${project.minecraft_version}-fabric"
+version = "v${project.mod_version}+${project.minecraft_compatibility}-fabric"
 group = project.group
 
 base {
