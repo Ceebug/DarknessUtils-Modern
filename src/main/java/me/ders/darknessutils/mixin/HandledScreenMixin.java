@@ -46,7 +46,7 @@ public abstract class HandledScreenMixin {
         if (slot.container == inventory && SlotLocking.isLocked(slot.getContainerSlot())) {
             graphics.blit(RenderPipelines.GUI_TEXTURED,
                     Identifier.fromNamespaceAndPath("darknessutils", "lock_overlay.png"),
-                    slot.x, slot.y, 0.0F, 0.0F, 16, 16, 256, 256);
+                    slot.x, slot.y, 0.0F, 0.0F, 16, 16, 256, 256, 256, 256);
         }
     }
 
