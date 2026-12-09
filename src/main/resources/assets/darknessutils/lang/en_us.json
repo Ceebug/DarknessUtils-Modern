@@ -107,5 +107,5 @@
   "config.darknessutils.warning.warning_sound": "Warning Sound",
   "config.darknessutils.option.warning_sound_enabled": "Play warning sounds",
   "config.darknessutils.option.warning_sound": "Sound",
-  "message.darknessutils.config.yacl_missing": "[DarknessUtils] Could not open the config screen because YACL was not installed correctly or at all."
+  "message.darknessutils.config.yacl_missing": "§c[DarknessUtils] Could not open the config screen because YACL is missing or incorrectly installed."
 }
