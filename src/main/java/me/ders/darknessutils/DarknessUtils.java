@@ -47,7 +47,7 @@ public class DarknessUtils implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        System.getLogger("DarknessUtils").log(System.Logger.Level.INFO, "DarknessUtils client initialized");
+        org.slf4j.LoggerFactory.getLogger("DarknessUtils").info("DarknessUtils client initialized");
         lockBinding = registerKey("key.slotlock", InputConstants.KEY_LALT);
         fixBinding = registerKey("key.fix", InputConstants.KEY_G);
         healBinding = registerKey("key.heal", InputConstants.KEY_H);
