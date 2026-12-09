@@ -36,8 +36,10 @@ dependencies {
     implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
 }
 
-mixin {
-    defaultRefmapName = "darknessutils-refmap.json"
+loom {
+    mixin {
+        defaultRefmapName = "darknessutils-refmap.json"
+    }
 }
 
 def modVersion = project.version.toString()
