@@ -1,7 +1,7 @@
 package me.ders.darknessutils.mixin;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.render.GuiPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 final class LockOverlayRenderer {
