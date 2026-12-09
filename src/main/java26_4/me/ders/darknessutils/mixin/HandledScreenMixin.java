@@ -34,7 +34,7 @@ public abstract class HandledScreenMixin {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
 
-        Slot slot = ((HandledScreenAccessor) this).darknessutils$getHoveredSlot();
+        Slot slot = ((AbstractContainerScreen<?>) (Object) this).getHoveredSlot();
         if (slot != null && slot.container == client.player.getInventory()) {
             SlotLocking.toggleSlot(slot.getContainerSlot());
             cir.setReturnValue(true);
