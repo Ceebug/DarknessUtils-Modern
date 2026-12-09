@@ -3,7 +3,7 @@ package me.ders.darknessutils.mixin;
 import me.ders.darknessutils.DarknessUtils;
 import me.ders.darknessutils.features.SlotLocking;
 import net.minecraft.client.Minecraft;
-import com.mojang.blaze3d.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
