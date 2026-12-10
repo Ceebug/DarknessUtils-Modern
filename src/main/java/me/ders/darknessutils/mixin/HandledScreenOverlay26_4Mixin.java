@@ -35,21 +35,17 @@ public abstract class HandledScreenOverlay26_4Mixin {
 
         Slot slot = slot();
         Inventory inventory = client.player.getInventory();
-
-        // In 26.4 InventoryMenu's four ArmorSlots use this same Inventory
-        // container and its equipment indices 39, 38, 37 and 36.
         if (slot.container != inventory) {
             return;
         }
 
+        // Player inventory slots use indices 0-40: hotbar, main inventory,
+        // armor and offhand. Do not exclude the first 36 slots.
         int inventoryIndex = slot.getContainerSlot();
-        if (inventoryIndex < 36 || inventoryIndex > 40
-                || !SlotLocking.isLocked(inventoryIndex)) {
+        if (!SlotLocking.isLocked(inventoryIndex)) {
             return;
         }
 
-        // SlotWidget is positioned at (slot.x + leftPos - 1,
-        // slot.y + topPos - 1); draw() applies the one-pixel inset.
         AbstractWidget widget = (AbstractWidget) (Object) this;
         LockOverlayRenderer.draw26_4(graphics, widget.getX(), widget.getY());
     }

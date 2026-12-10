@@ -14,16 +14,16 @@ public final class LockOverlayRenderer {
     private LockOverlayRenderer() {}
 
     /**
-     * Draws an inventory-screen slot overlay. SlotWidget coordinates need the one-pixel inset.
+     * Draws an inventory-screen slot overlay one in-game pixel up and left
+     * from the original 26.3 position.
      */
     public static void draw(GuiGraphicsExtractor graphics, int x, int y) {
-        drawAt(graphics, x + 1, y + 1);
+        drawAt(graphics, x, y);
     }
 
     /**
-     * Draws the full 256x256 overlay texture in a 16x16 inventory slot on 26.4.
-     * The 10-argument blit overload samples only a 16x16 source region; 26.4's
-     * 12-argument overload is required to scale the complete texture down.
+     * Draws the complete texture, using normalized UV coordinates, in a 16x16
+     * inventory slot on 26.4.
      */
     public static void draw26_4(GuiGraphicsExtractor graphics, int x, int y) {
         drawAt26_4(graphics, x + 1, y + 1);
@@ -31,8 +31,8 @@ public final class LockOverlayRenderer {
 
     private static void drawAt26_4(GuiGraphicsExtractor graphics, int x, int y) {
         try {
-            // The 26.4 extractor exposes a pipeline-free blit overload with normalized UVs.
-            // This avoids depending on a version-specific GuiPipeline constant or overload order.
+            // This pipeline-free overload accepts normalized UVs and maps the
+            // complete texture to the 16x16 slot rectangle.
             for (Method method : graphics.getClass().getMethods()) {
                 Class<?>[] parameters = method.getParameterTypes();
                 if (method.getName().equals("blit")
