@@ -15,8 +15,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Hud.class)
 public abstract class HudOverlay26_4Mixin {
     @Inject(
-            method = "extractItemHotbar(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
-            at = @At("TAIL")
+            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+            at = @At("TAIL"),
+            require = 1
     )
     private void darknessutils$drawLockedHotbarOverlays(
             GuiGraphicsExtractor graphics,
@@ -28,7 +29,7 @@ public abstract class HudOverlay26_4Mixin {
             return;
         }
 
-        // Draw after vanilla finishes extracting the hotbar, including empty slots.
+        // Draw after vanilla finishes extracting the HUD, including the hotbar.
         int firstSlotX = graphics.guiWidth() / 2 - 90 + 2;
         int slotY = graphics.guiHeight() - 16 - 3;
         for (int slot = 0; slot < 9; slot++) {
