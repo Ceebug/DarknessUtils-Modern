@@ -7,6 +7,7 @@
   "mixins": [
     "GlowingMixin",
     "ClientPlayerEntityMixin",
+    "HandledScreenMixin",
     "HandledScreenOverlay26_3Mixin",
     "HandledScreenOverlay26_4Mixin",
     "HudOverlay26_3Mixin",
