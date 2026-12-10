@@ -13,7 +13,22 @@ public final class LockOverlayRenderer {
 
     private LockOverlayRenderer() {}
 
+    /**
+     * Draws an inventory-screen slot overlay. SlotWidget coordinates need the one-pixel inset.
+     */
     public static void draw(GuiGraphicsExtractor graphics, int x, int y) {
+        draw(graphics, x + 1, y + 1);
+    }
+
+    /**
+     * Draws a HUD hotbar overlay. HUD slot coordinates already point at the 16x16 item area,
+     * so they must not receive the inventory-screen inset.
+     */
+    public static void drawHotbar(GuiGraphicsExtractor graphics, int x, int y) {
+        draw(graphics, x, y);
+    }
+
+    private static void draw(GuiGraphicsExtractor graphics, int x, int y) {
         try {
             String version = SharedConstants.getCurrentVersion().id();
             Class<?> pipelineClass = Class.forName(
@@ -26,9 +41,7 @@ public final class LockOverlayRenderer {
             );
             Object pipeline = pipelineField.get(null);
 
-            // The 26.4 widget origin is the slot's outer origin; the texture begins one pixel in.
-            // Preserve the existing 26.3 inset as well.
-            invokeBlit(graphics, pipeline, x + 1, y + 1);
+            invokeBlit(graphics, pipeline, x, y);
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Could not render the locked-slot overlay.", exception);
         }
