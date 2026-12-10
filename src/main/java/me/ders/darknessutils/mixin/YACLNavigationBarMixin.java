@@ -3,11 +3,10 @@ package me.ders.darknessutils.mixin;
 import dev.isxander.yacl3.gui.tab.ScrollableNavigationBar;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.layouts.Layout;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -16,12 +15,21 @@ public abstract class YACLNavigationBarMixin {
     private static final int DARKNESSUTILS$HEADER_HEIGHT = 20;
     private static final int DARKNESSUTILS$NAVIGATION_HEIGHT = 24;
 
-    @Shadow @Final protected Layout layout;
+    @ModifyArg(
+            method = "arrangeElements(I)V",
+            at = @At(
+                    value = "INVOKE",
+                    target = "net/minecraft/client/gui/layouts/Layout;setY(I)V"
+            ),
+            index = 0
+    )
+    private int darknessutils$offsetNavigationLayout(int originalY) {
+        return originalY + DARKNESSUTILS$HEADER_HEIGHT;
+    }
 
     @Inject(method = "arrangeElements(I)V", at = @At("TAIL"))
     private void darknessutils$moveNavigationBar(int width, CallbackInfo ci) {
         ((AbstractWidget) (Object) this).setY(DARKNESSUTILS$HEADER_HEIGHT);
-        layout.setY(DARKNESSUTILS$HEADER_HEIGHT);
     }
 
     @Inject(method = "isMouseOver(DD)Z", at = @At("HEAD"), cancellable = true)
