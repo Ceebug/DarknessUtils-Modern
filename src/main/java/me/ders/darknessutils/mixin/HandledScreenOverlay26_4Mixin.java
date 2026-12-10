@@ -1,4 +1,6 @@
 package me.ders.darknessutils.mixin;
+
+import me.ders.darknessutils.render.LockOverlayRenderer;
 import me.ders.darknessutils.DarknessUtils;
 import me.ders.darknessutils.features.SlotLocking;
 import net.minecraft.client.Minecraft;
