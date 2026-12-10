@@ -40,14 +40,15 @@ public abstract class HandledScreenMixin {
         }
 
         if (SharedConstants.getCurrentVersion().id().startsWith("26.4")
-                && slot.container.getClass().getSimpleName().equals("PlayerEquipment")) {
-            // EquipmentSlot indices: 1 offhand, 2 feet, 3 legs, 4 chest, 5 head.
+                && slot.container.getClass().getName().equals("net.minecraft.world.entity.player.PlayerEquipment")) {
+            // EquipmentSlot#getIndex is the entity-slot index, not enum ordinal:
+            // feet=1, legs=2, chest=3, head=4, offhand=5.
             return switch (slot.getContainerSlot()) {
-                case 1 -> 40;
-                case 2 -> 36;
-                case 3 -> 37;
-                case 4 -> 38;
-                case 5 -> 39;
+                case 1 -> 36;
+                case 2 -> 37;
+                case 3 -> 38;
+                case 4 -> 39;
+                case 5 -> 40;
                 default -> -1;
             };
         }
