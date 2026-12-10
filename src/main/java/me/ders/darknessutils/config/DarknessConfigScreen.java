@@ -166,9 +166,9 @@ public final class DarknessConfigScreen {
                                                    Supplier<Integer> getter, Consumer<Integer> setter,
                                                    String descriptionKey) {
         return Option.<Color>createBuilder()
-                .name(label(id))
-                .description(OptionDescription.of(Component.translatable(descriptionKey)
-                        .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeQuaternaryColor)))))
+                .name(Component.translatable("config.darknessutils.option." + id)
+                        .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeQuaternaryColor))))
+                .description(OptionDescription.of(Component.translatable(descriptionKey)))
                 .binding(new Color(defaultValue), () -> new Color(getter.get()),
                         color -> setter.accept(color.getRGB() & 0xFFFFFF))
                 .controller(option -> ColorControllerBuilder.create(option).allowAlpha(false))
@@ -304,11 +304,10 @@ public final class DarknessConfigScreen {
         Identifier font = Identifier.fromNamespaceAndPath("darknessutils", "icons");
         return Component.empty()
                 .append(Component.literal(glyph)
-                        .withStyle(style -> style.withFont(new FontDescription.Resource(font))
-                                .withColor(TextColor.fromRgb(color))))
+                        .withStyle(style -> style.withFont(new FontDescription.Resource(font))))
                 .append(Component.literal(" "))
                 .append(Component.translatable(translationKey)
-                        .withStyle(style -> style.withColor(TextColor.fromRgb(color))));
+                        .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeTertiaryColor))));
     }
 
     private static Component groupName(String translationKey) {
@@ -317,12 +316,10 @@ public final class DarknessConfigScreen {
     }
 
     private static Component label(String id) {
-        return Component.translatable("config.darknessutils.option." + id)
-                .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeTertiaryColor)));
+        return Component.translatable("config.darknessutils.option." + id);
     }
 
     private static Component description(String translationKey) {
-        return Component.translatable(translationKey)
-                .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeQuaternaryColor)));
+        return Component.translatable(translationKey);
     }
 }
