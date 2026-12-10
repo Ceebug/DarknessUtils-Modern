@@ -71,7 +71,10 @@ public class DarknessUtils implements ClientModInitializer {
                     // Merely loading SlotWidget would not catch a stale injection signature.
                     slotWidget.getDeclaredMethod(
                             "extractWidgetRenderState",
-                            net.minecraft.client.gui.GuiGraphicsExtractor.class
+                            net.minecraft.client.gui.GuiGraphicsExtractor.class,
+                            int.class,
+                            int.class,
+                            float.class
                     );
                     slotWidget.getMethod("slot");
                     slotWidget.getMethod("getX");
@@ -80,8 +83,8 @@ public class DarknessUtils implements ClientModInitializer {
                             "26.4 SlotWidget render hook and slot accessors verified"
                     );
                 }
-            } catch (ClassNotFoundException exception) {
-                throw new IllegalStateException("Could not load a mixin smoke-test target", exception);
+            } catch (ReflectiveOperationException exception) {
+                throw new IllegalStateException("Could not verify a mixin smoke-test target", exception);
             }
         }
 
