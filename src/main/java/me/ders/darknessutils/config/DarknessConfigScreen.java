@@ -207,7 +207,7 @@ public final class DarknessConfigScreen {
         String normalizedQuery = normalizeSoundSearch(query);
         if (normalizedQuery.isBlank()) return true;
 
-        for (String term : normalizedQuery.split("\\\\s+")) {
+        for (String term : normalizedQuery.split("\\s+")) {
             if (!normalizedSound.contains(term)) return false;
         }
         return true;
