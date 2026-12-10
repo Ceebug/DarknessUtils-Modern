@@ -40,6 +40,8 @@ dependencies {
     implementation "maven.modrinth:yacl:${project.yacl_version}"
     implementation(project.findProperty("modmenu_dependency") ?: "com.terraformersmc:modmenu:${project.modmenu_version}")
     productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    // Load the optional config library in CI so the YACL mixins are exercised by the launch smoke test.
+    productionRuntimeMods "maven.modrinth:yacl:${project.yacl_version}"
 }
 
 def modVersion = project.version.toString()
