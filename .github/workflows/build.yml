@@ -72,6 +72,9 @@ jobs:
         run: |
           chmod +x gradlew
           set +e
+          # Runtime-only Mixin diagnostics; the built mod JAR is not modified.
+          export JAVA_TOOL_OPTIONS="-Dmixin.debug.verbose=true -Dmixin.debug.export=true -Dmixin.debug.verify=true -Dmixin.debug.countInjections=true"
+          echo "Mixin diagnostics enabled: verbose logging, transformed-class export, bytecode verification, and injection counts."
           timeout --signal=TERM --kill-after=20s 120s ./gradlew --no-daemon runProductionClientSmoke \
             -Pminecraft_version="${{ matrix.minecraft }}" \
             -Pminecraft_compatibility="26.3-26.4" \
