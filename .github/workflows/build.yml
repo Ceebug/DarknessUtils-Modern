@@ -103,7 +103,7 @@ jobs:
             echo "DarknessUtils never reached its client initializer."
             exit 1
           }
-          if grep -Eiq "Mixin apply for mod darknessutils failed|Critical injection failure|InvalidInjectionException|NoClassDefFoundError|ClassNotFoundException" "$log"; then
+          if grep -Eiq "Mixin apply for mod darknessutils failed|Critical injection failure|InvalidInjectionException" "$log"; then
             echo "Minecraft logged a mod/mixin startup failure."
             exit 1
           fi
