@@ -3,9 +3,13 @@ package me.ders.darknessutils.config;
 import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionGroup;
+import dev.isxander.yacl3.api.utils.Dimension;
+import dev.isxander.yacl3.gui.AbstractWidget;
+import dev.isxander.yacl3.gui.YACLScreen;
+import dev.isxander.yacl3.gui.controllers.dropdown.DropdownStringController;
+import dev.isxander.yacl3.gui.controllers.dropdown.DropdownStringControllerElement;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.ColorControllerBuilder;
-import dev.isxander.yacl3.api.controller.DropdownStringControllerBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
@@ -16,6 +20,9 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
 import java.awt.Color;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -100,11 +107,9 @@ public final class DarknessConfigScreen {
                 .name(label("warning_sound"))
                 .binding("minecraft:block.amethyst_block.chime",
                         () -> config.warningSound, value -> config.warningSound = value)
-                .controller(option -> DropdownStringControllerBuilder.create(option)
-                        .values(BuiltInRegistries.SOUND_EVENT.keySet().stream()
-                                .map(Object::toString).sorted().toList())
-                        .allowEmptyValue(false)
-                        .allowAnyValue(false))
+                .controller(option -> new SoundDropdownController(option,
+                        BuiltInRegistries.SOUND_EVENT.keySet().stream()
+                                .map(Object::toString).sorted().toList()))
                 .build());
         return group.build();
     }
@@ -144,6 +149,84 @@ public final class DarknessConfigScreen {
                 .binding(new Color(defaultValue), () -> new Color(getter.get()), color -> setter.accept(color.getRGB() & 0xFFFFFF))
                 .controller(option -> ColorControllerBuilder.create(option).allowAlpha(false))
                 .build();
+    }
+
+    /**
+     * A searchable sound-event dropdown that matches every search term independently.
+     * This lets users search by words in any order instead of requiring one exact
+     * substring from the registry identifier.
+     */
+    private static final class SoundDropdownController extends DropdownStringController {
+        private SoundDropdownController(Option<String> option, List<String> values) {
+            super(option, values, false, false);
+        }
+
+        @Override
+        protected String getValidValue(String query, int offset) {
+            if (offset == -1) return getString();
+
+            return getAllowedValues(query).stream()
+                    .filter(value -> matchesSoundSearch(value, query))
+                    .sorted(soundSearchComparator(query))
+                    .skip(offset)
+                    .findFirst()
+                    .orElseGet(this::getString);
+        }
+
+        @Override
+        public AbstractWidget provideWidget(YACLScreen screen, Dimension<Integer> widgetDimension) {
+            return new SoundDropdownControllerElement(this, screen, widgetDimension);
+        }
+    }
+
+    private static final class SoundDropdownControllerElement extends DropdownStringControllerElement {
+        private final SoundDropdownController controller;
+
+        private SoundDropdownControllerElement(SoundDropdownController controller, YACLScreen screen,
+                                               Dimension<Integer> widgetDimension) {
+            super(controller, screen, widgetDimension);
+            this.controller = controller;
+        }
+
+        @Override
+        public boolean matchingValue(String value) {
+            return matchesSoundSearch(value, inputField);
+        }
+
+        @Override
+        public List<String> computeMatchingValues() {
+            return controller.getAllowedValues(inputField).stream()
+                    .filter(value -> matchesSoundSearch(value, inputField))
+                    .sorted(soundSearchComparator(inputField))
+                    .toList();
+        }
+    }
+
+    private static boolean matchesSoundSearch(String soundId, String query) {
+        String normalizedSound = normalizeSoundSearch(soundId);
+        String normalizedQuery = normalizeSoundSearch(query);
+        if (normalizedQuery.isBlank()) return true;
+
+        for (String term : normalizedQuery.split("\\\\s+")) {
+            if (!normalizedSound.contains(term)) return false;
+        }
+        return true;
+    }
+
+    private static Comparator<String> soundSearchComparator(String query) {
+        String normalizedQuery = normalizeSoundSearch(query);
+        return Comparator
+                .comparingInt((String soundId) -> {
+                    String normalizedSound = normalizeSoundSearch(soundId);
+                    if (normalizedSound.equals(normalizedQuery)) return 0;
+                    if (normalizedSound.startsWith(normalizedQuery)) return 1;
+                    return 2;
+                })
+                .thenComparing(String.CASE_INSENSITIVE_ORDER);
+    }
+
+    private static String normalizeSoundSearch(String value) {
+        return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
     }
 
     private static Component tabName(String glyph, String translationKey) {
