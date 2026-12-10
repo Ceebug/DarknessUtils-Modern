@@ -1,5 +1,5 @@
 name: Build and Test
-# Build one universal JAR, then launch-test that exact artifact on both supported versions.
+# Build and launch-test a universal JAR independently against each supported Minecraft version.
 
 on:
   push:
@@ -14,42 +14,8 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: Build universal JAR
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Java 25
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 25
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-      - name: Build one JAR for Minecraft 26.3–26.4
-        run: |
-          chmod +x gradlew
-          ./gradlew clean build --no-daemon \
-            -Pminecraft_version="26.3" \
-            -Pminecraft_compatibility="26.3-26.4" \
-            -Pminecraft_version_range=">=26.3 <=26.4" \
-            -Pfabric_api_version="0.169.0+26.3" \
-            -Pyacl_version="3.9.7+26.3-fabric" \
-            -Pmodmenu_dependency="com.terraformersmc:modmenu:21.0.1"
-      - name: Upload universal mod JAR
-        uses: actions/upload-artifact@v4
-        with:
-          name: darknessutils-universal
-          path: |
-            build/libs/DarknessUtils_*.jar
-            !build/libs/*-sources.jar
-          if-no-files-found: error
-          retention-days: 1
-
-  test:
-    name: Test universal JAR (Minecraft ${{ matrix.minecraft }})
-    needs: build
+  build-and-test:
+    name: Build and test Minecraft ${{ matrix.minecraft }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -63,32 +29,53 @@ jobs:
             fabric_api: "0.169.2+26.4"
             yacl: "3.9.11+26.4-fabric"
             modmenu: "maven.modrinth:mOgUt4GM:ZQG3MOK8"
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
       - name: Set up Java 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 25
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+
+      - name: Build universal JAR against Minecraft ${{ matrix.minecraft }}
+        run: |
+          chmod +x gradlew
+          ./gradlew clean build --no-daemon \
+            -Pminecraft_version="${{ matrix.minecraft }}" \
+            -Pminecraft_compatibility="26.3-26.4" \
+            -Pminecraft_version_range=">=26.3 <=26.4" \
+            -Pfabric_api_version="${{ matrix.fabric_api }}" \
+            -Pyacl_version="${{ matrix.yacl }}" \
+            -Pmodmenu_dependency="${{ matrix.modmenu }}"
+
+          jars=(build/libs/DarknessUtils_*.jar)
+          if [ "${#jars[@]}" -ne 1 ]; then
+            echo "Expected exactly one universal mod JAR, found ${#jars[@]}."
+            printf '%s\n' "${jars[@]}"
+            exit 1
+          fi
+          echo "Built ${jars[0]} against Minecraft ${{ matrix.minecraft }}."
+
       - name: Install headless graphics dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
-      - name: Download the same universal JAR
-        uses: actions/download-artifact@v4
-        with:
-          name: darknessutils-universal
-          path: build/libs
-      - name: Launch Minecraft with the universal JAR installed
+
+      - name: Launch-test the Minecraft ${{ matrix.minecraft }} universal JAR
         shell: bash
         run: |
           chmod +x gradlew
           set +e
           timeout --signal=TERM --kill-after=20s 120s ./gradlew --no-daemon runProductionClientSmoke \
             -Pminecraft_version="${{ matrix.minecraft }}" \
+            -Pminecraft_compatibility="26.3-26.4" \
+            -Pminecraft_version_range=">=26.3 <=26.4" \
             -Pfabric_api_version="${{ matrix.fabric_api }}" \
             -Pyacl_version="${{ matrix.yacl }}" \
             -Pmodmenu_dependency="${{ matrix.modmenu }}" \
@@ -118,4 +105,4 @@ jobs:
             exit 1
           fi
 
-          echo "Minecraft ${{ matrix.minecraft }} launched with the universal DarknessUtils JAR."
+          echo "Minecraft ${{ matrix.minecraft }} launched successfully with its own universal DarknessUtils JAR."
