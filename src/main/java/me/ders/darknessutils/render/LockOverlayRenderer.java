@@ -31,32 +31,28 @@ public final class LockOverlayRenderer {
 
     private static void drawAt26_4(GuiGraphicsExtractor graphics, int x, int y) {
         try {
-            Class<?> pipelineClass = Class.forName("net.minecraft.client.gui.GuiPipeline");
-            Object pipeline = pipelineClass.getField("TEXTURED").get(null);
-
+            // The 26.4 extractor exposes a pipeline-free blit overload with normalized UVs.
+            // This avoids depending on a version-specific GuiPipeline constant or overload order.
             for (Method method : graphics.getClass().getMethods()) {
                 Class<?>[] parameters = method.getParameterTypes();
                 if (method.getName().equals("blit")
-                        && parameters.length == 12
-                        && parameters[0].isInstance(pipeline)
-                        && parameters[1].isInstance(TEXTURE)
+                        && parameters.length == 9
+                        && parameters[0].isInstance(TEXTURE)
+                        && parameters[1] == int.class
                         && parameters[2] == int.class
                         && parameters[3] == int.class
-                        && parameters[4] == float.class
+                        && parameters[4] == int.class
                         && parameters[5] == float.class
-                        && parameters[6] == int.class
-                        && parameters[7] == int.class
-                        && parameters[8] == int.class
-                        && parameters[9] == int.class
-                        && parameters[10] == int.class
-                        && parameters[11] == int.class) {
-                    method.invoke(graphics, pipeline, TEXTURE, x, y, 0.0F, 0.0F,
-                            16, 16, 256, 256, 256, 256);
+                        && parameters[6] == float.class
+                        && parameters[7] == float.class
+                        && parameters[8] == float.class) {
+                    method.invoke(graphics, TEXTURE, x, y, x + 16, y + 16,
+                            0.0F, 1.0F, 0.0F, 1.0F);
                     return;
                 }
             }
 
-            throw new NoSuchMethodException("Could not find the 12-argument 26.4 textured GUI blit overload.");
+            throw new NoSuchMethodException("Could not find the 26.4 normalized-UV textured blit overload.");
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Could not render the 26.4 locked-slot overlay.", exception);
         }
