@@ -61,7 +61,6 @@ public class DarknessUtils implements ClientModInitializer {
                 }
 
                 if (FabricLoader.getInstance().getRawGameVersion().startsWith("26.4")) {
-                    // Force SlotWidget to load so Mixin validates and applies the 26.4 inventory overlay injection.
                     Class.forName(
                             "net.minecraft.client.gui.components.inventory.SlotWidget",
                             false,
@@ -79,18 +78,20 @@ public class DarknessUtils implements ClientModInitializer {
         fixBinding = registerKey("key.fix", InputConstants.KEY_G);
         healBinding = registerKey("key.heal", InputConstants.KEY_H);
 
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                dispatcher.register(ClientCommands.literal("darkness")
-                        .then(ClientCommands.literal("config")
-                                .executes(context -> {
-                                    Minecraft.getInstance().gui.setScreen(
-                                            DarknessConfigScreen.create(Minecraft.getInstance().gui.screen())
-                                    );
-                                    return 1;
-                                })
-                        )
-                )
-        );
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+            dispatcher.register(ClientCommands.literal("darkness")
+                    .then(ClientCommands.literal("config")
+                            .executes(context -> openConfig())
+                    )
+            );
+
+            // Keep the standalone commands available as well. These unique roots avoid
+            // collisions with server-provided /darkness commands in multiplayer.
+            dispatcher.register(ClientCommands.literal("duconfig")
+                    .executes(context -> openConfig()));
+            dispatcher.register(ClientCommands.literal("darknessutilsconfig")
+                    .executes(context -> openConfig()));
+        });
 
         lowDurabilityWarning = LowDurabilityWarning.getInstance();
         healthWarning = HealthWarning.getInstance();
@@ -136,6 +137,12 @@ public class DarknessUtils implements ClientModInitializer {
 
             lastDirtyCheck = now;
         });
+    }
+
+    private static int openConfig() {
+        Minecraft client = Minecraft.getInstance();
+        client.gui.setScreen(DarknessConfigScreen.create(client.gui.screen()));
+        return 1;
     }
 
     private static KeyMapping registerKey(String translationKey, int defaultKey) {
