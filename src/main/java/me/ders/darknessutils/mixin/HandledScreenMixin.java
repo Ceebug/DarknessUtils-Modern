@@ -6,6 +6,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,10 +25,30 @@ public abstract class HandledScreenMixin {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;
         Slot slot = darknessutils$getHoveredSlotCompat();
-        if (slot != null && slot.container == client.player.getInventory()) {
-            SlotLocking.toggleSlot(slot.getContainerSlot());
-            cir.setReturnValue(true);
+        if (slot != null) {
+            int lockedSlot = darknessutils$getPlayerSlotIndex(slot, client.player.getInventory());
+            if (lockedSlot >= 0) {
+                SlotLocking.toggleSlot(lockedSlot);
+                cir.setReturnValue(true);
+            }
         }
+    }
+
+    private int darknessutils$getPlayerSlotIndex(Slot slot, Inventory inventory) {
+        if (slot.container == inventory) {
+            return slot.getContainerSlot();
+        }
+
+        // 26.4 stores equipment slots in PlayerEquipment rather than Inventory.
+        if (SharedConstants.getCurrentVersion().id().startsWith("26.4")
+                && slot.container.getClass().getSimpleName().equals("PlayerEquipment")) {
+            int equipmentIndex = slot.getContainerSlot();
+            if (equipmentIndex >= 0 && equipmentIndex <= 4) {
+                return 36 + equipmentIndex;
+            }
+        }
+
+        return -1;
     }
 
     /**
