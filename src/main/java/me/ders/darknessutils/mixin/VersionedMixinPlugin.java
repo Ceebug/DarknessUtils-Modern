@@ -1,5 +1,5 @@
 package me.ders.darknessutils.mixin;
-import net.minecraft.SharedConstants;
+import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -9,7 +9,7 @@ public final class VersionedMixinPlugin implements IMixinConfigPlugin {
  public void onLoad(String mixinPackage) {}
  public String getRefMapperConfig() { return null; }
  public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-  String version = SharedConstants.getCurrentVersion().id();
+  String version = FabricLoader.getInstance().getRawGameVersion();
   if (mixinClassName.endsWith("HandledScreenOverlay26_3Mixin")) return version.startsWith("26.3");
   if (mixinClassName.endsWith("HandledScreenOverlay26_4Mixin")) return version.startsWith("26.4");
   return true;
