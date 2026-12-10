@@ -39,7 +39,7 @@ public final class DarknessConfigScreen {
                 .save(config::save);
 
         ConfigCategory.Builder general = ConfigCategory.createBuilder()
-                .name(tabName("\uE000", "config.darknessutils.category.general", config.themePrimaryColor));
+                .name(tabName("\uE000", "config.darknessutils.category.general"));
         general.option(boolOption("slot_locking", config.doSlotLocking,
                 config::doSlotLocking, value -> config.doSlotLocking = value));
         general.option(boolOption("lock_sounds", config.playLockSounds,
@@ -47,7 +47,7 @@ public final class DarknessConfigScreen {
         builder.category(general.build());
 
         ConfigCategory.Builder warnings = ConfigCategory.createBuilder()
-                .name(tabName("\uE001", "config.darknessutils.category.warnings", config.themePrimaryColor));
+                .name(tabName("\uE001", "config.darknessutils.category.warnings"));
         warnings.group(warningGroup("low_durability_warning", () -> config.lowDurabilityWarningEnabled,
                 value -> config.lowDurabilityWarningEnabled = value,
                 () -> config.lowDurabilityWarningThresholdPercent,
@@ -60,7 +60,7 @@ public final class DarknessConfigScreen {
         builder.category(warnings.build());
 
         ConfigCategory.Builder highlighting = ConfigCategory.createBuilder()
-                .name(tabName("\uE002", "config.darknessutils.category.highlighting", config.themePrimaryColor));
+                .name(tabName("\uE002", "config.darknessutils.category.highlighting"));
         highlighting.option(boolOption("boss_highlights", config.showBossHighlights,
                 config::showBossHighlights, value -> config.showBossHighlights = value));
         highlighting.group(bossGroup("skeleton_king", config.skeletonKingOptions));
@@ -86,7 +86,7 @@ public final class DarknessConfigScreen {
         builder.category(highlighting.build());
 
         ConfigCategory.Builder themeColors = ConfigCategory.createBuilder()
-                .name(tabName("\uE003", "config.darknessutils.category.theme_colors", config.themePrimaryColor));
+                .name(tabName("\uE003", "config.darknessutils.category.theme_colors"));
         themeColors.option(themeColorOption("theme_primary_color", config.themePrimaryColor,
                 () -> config.themePrimaryColor, value -> config.themePrimaryColor = value,
                 "config.darknessutils.description.theme_primary_color"));
@@ -300,7 +300,7 @@ public final class DarknessConfigScreen {
         return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
     }
 
-    private static Component tabName(String glyph, String translationKey, int color) {
+    private static Component tabName(String glyph, String translationKey) {
         Identifier font = Identifier.fromNamespaceAndPath("darknessutils", "icons");
         return Component.empty()
                 .append(Component.literal(glyph)
