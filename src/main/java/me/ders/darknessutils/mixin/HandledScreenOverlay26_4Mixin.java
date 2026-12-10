@@ -33,14 +33,31 @@ public abstract class HandledScreenOverlay26_4Mixin {
         }
 
         Slot slot = slot();
-        Inventory inventory = client.player.getInventory();
-        if (slot.container == inventory && SlotLocking.isLocked(slot.getContainerSlot())) {
-            // SlotWidget is positioned in screen coordinates; Slot.x/y are only container-relative.
-            // Read the widget position so inventory, crafting, and equipment slots use their real origin.
-            int x = darknessutils$getWidgetCoordinate("getX", slot.x);
-            int y = darknessutils$getWidgetCoordinate("getY", slot.y);
-            LockOverlayRenderer.draw(graphics, x, y);
+        int lockedSlot = darknessutils$getPlayerSlotIndex(slot, client.player.getInventory());
+        if (lockedSlot < 0 || !SlotLocking.isLocked(lockedSlot)) {
+            return;
         }
+
+        // SlotWidget is positioned in screen coordinates; Slot.x/y are container-relative.
+        int x = darknessutils$getWidgetCoordinate("getX", slot.x);
+        int y = darknessutils$getWidgetCoordinate("getY", slot.y);
+        LockOverlayRenderer.draw(graphics, x, y);
+    }
+
+    private int darknessutils$getPlayerSlotIndex(Slot slot, Inventory inventory) {
+        if (slot.container == inventory) {
+            return slot.getContainerSlot();
+        }
+
+        // 26.4 stores equipment slots in PlayerEquipment rather than Inventory.
+        if (slot.container.getClass().getSimpleName().equals("PlayerEquipment")) {
+            int equipmentIndex = slot.getContainerSlot();
+            if (equipmentIndex >= 0 && equipmentIndex <= 4) {
+                return 36 + equipmentIndex;
+            }
+        }
+
+        return -1;
     }
 
     private int darknessutils$getWidgetCoordinate(String methodName, int fallback) {
