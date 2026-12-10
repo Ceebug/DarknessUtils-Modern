@@ -12,6 +12,8 @@ public final class VersionedMixinPlugin implements IMixinConfigPlugin {
   String version = FabricLoader.getInstance().getRawGameVersion();
   if (mixinClassName.endsWith("HandledScreenOverlay26_3Mixin")) return version.startsWith("26.3");
   if (mixinClassName.endsWith("HandledScreenOverlay26_4Mixin")) return version.startsWith("26.4");
+  if (mixinClassName.endsWith("HudOverlay26_3Mixin")) return version.startsWith("26.3");
+  if (mixinClassName.endsWith("HudOverlay26_4Mixin")) return version.startsWith("26.4");
   return true;
  }
  public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
