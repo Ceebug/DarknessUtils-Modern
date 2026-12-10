@@ -52,7 +52,9 @@ public class DarknessModSettings {
     public static DarknessModSettings createAndLoad() {
         if (Files.notExists(CONFIG_PATH)) {
             DarknessModSettings defaults = new DarknessModSettings();
-            defaults.save();
+            if (!LegacyConfigMigrator.legacyConfigExists() || LegacyConfigMigrator.migrate(defaults)) {
+                defaults.save();
+            }
             return defaults;
         }
         try {
