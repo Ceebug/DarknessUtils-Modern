@@ -56,6 +56,6 @@ public abstract class HandledScreenOverlay26_4Mixin {
 
         // SlotWidget is positioned at (slot.x + leftPos - 1,
         // slot.y + topPos - 1); draw() applies the one-pixel inset.
-        LockOverlayRenderer.draw(graphics, getX(), getY());
+        LockOverlayRenderer.draw26_4(graphics, getX(), getY());
     }
 }
