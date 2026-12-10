@@ -75,8 +75,19 @@ public class DarknessUtils implements ClientModInitializer {
                     slotWidget.getMethod("slot");
                     slotWidget.getMethod("getX");
                     slotWidget.getMethod("getY");
+
+                    Class<?> slotGroup = Class.forName(
+                            "net.minecraft.client.gui.components.inventory.SlotGroup",
+                            false,
+                            classLoader
+                    );
+                    slotGroup.getDeclaredMethod(
+                            "extractWidgetRenderState",
+                            net.minecraft.client.gui.GuiGraphicsExtractor.class
+                    );
+                    slotGroup.getMethod("children");
                     org.slf4j.LoggerFactory.getLogger("DarknessUtils").info(
-                            "26.4 SlotWidget render hook and slot accessors verified"
+                            "26.4 SlotGroup overlay hook and SlotWidget accessors verified"
                     );
                 }
             } catch (ReflectiveOperationException exception) {
