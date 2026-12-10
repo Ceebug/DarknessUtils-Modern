@@ -110,14 +110,38 @@ public final class DarknessConfigScreen {
             this.settings = settings;
         }
 
+        private static final int HEADER_HEIGHT = 20;
+        private static final int TAB_BAR_HEIGHT = 24;
+
         @Override
         protected void init() {
             super.init();
 
+            // YACL creates its tab bar at y=0. Replace it with the same bar positioned
+            // below the header, then give the category tabs the matching content area.
+            var previousTabBar = tabNavigationBar;
+            removeWidget(previousTabBar);
+            tabNavigationBar = new HeaderScrollableNavigationBar(
+                    width,
+                    tabManager,
+                    previousTabBar.getTabs().stream()
+                            .map(tab -> (dev.isxander.yacl3.gui.tab.TabExt) tab)
+                            .toList()
+            );
+            addRenderableWidget(tabNavigationBar);
+
+            tabArea = new net.minecraft.client.gui.navigation.ScreenRectangle(
+                    0,
+                    HEADER_HEIGHT + TAB_BAR_HEIGHT - 1,
+                    width,
+                    height - HEADER_HEIGHT - TAB_BAR_HEIGHT + 1
+            );
+            tabManager.setTabArea(tabArea);
+
             Component title = Component.translatable("config.darknessutils.title");
             net.minecraft.client.gui.components.StringWidget titleWidget =
                     new net.minecraft.client.gui.components.StringWidget(
-                            0, 0, 0, 0, title, net.minecraft.client.Minecraft.getInstance().font
+                            0, 0, width, HEADER_HEIGHT, title, net.minecraft.client.Minecraft.getInstance().font
                     ) {
                         public void extractWidgetRenderState(
                                 net.minecraft.client.gui.GuiGraphicsExtractor graphics,
@@ -146,6 +170,24 @@ public final class DarknessConfigScreen {
                     };
             titleWidget.active = false;
             addRenderableWidget(titleWidget);
+        }
+
+        private static final class HeaderScrollableNavigationBar
+                extends dev.isxander.yacl3.gui.tab.ScrollableNavigationBar {
+            private HeaderScrollableNavigationBar(
+                    int width,
+                    dev.isxander.yacl3.gui.tab.TabManager tabManager,
+                    Iterable<? extends dev.isxander.yacl3.gui.tab.TabExt> tabs
+            ) {
+                super(width, tabManager, tabs);
+                setY(HEADER_HEIGHT);
+                layout.setY(HEADER_HEIGHT);
+            }
+
+            @Override
+            public boolean isMouseOver(double mouseX, double mouseY) {
+                return mouseY >= HEADER_HEIGHT && mouseY <= HEADER_HEIGHT + TAB_BAR_HEIGHT;
+            }
         }
     }
 
