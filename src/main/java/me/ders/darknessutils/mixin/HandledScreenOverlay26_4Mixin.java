@@ -20,7 +20,7 @@ public abstract class HandledScreenOverlay26_4Mixin {
     public abstract Slot slot();
 
     @Inject(
-            method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II F)V",
+            method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
             at = @At("TAIL"),
             require = 1
     )
