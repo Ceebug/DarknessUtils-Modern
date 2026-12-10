@@ -121,32 +121,18 @@ public final class DarknessConfigScreen {
         }
 
         @Override
-        protected void init() {
-            super.init();
-
-            Component title = Component.translatable("config.darknessutils.title");
-            net.minecraft.client.gui.components.StringWidget titleWidget =
-                    new net.minecraft.client.gui.components.StringWidget(
-                            0, 0, 0, 0, title, net.minecraft.client.Minecraft.getInstance().font
-                    ) {
-                        @Override
-                        public void extractWidgetRenderState(
-                                net.minecraft.client.gui.GuiGraphicsExtractor graphics,
-                                int mouseX,
-                                int mouseY,
-                                float delta
-                        ) {
-                            graphics.centeredText(
-                                    net.minecraft.client.Minecraft.getInstance().font,
-                                    title,
-                                    DarknessConfigYACLScreen.this.width / 2,
-                                    6,
-                                    0xFF000000 | settings.themePrimaryColor
-                            );
-                        }
-                    };
-            titleWidget.active = false;
-            addRenderableWidget(titleWidget);
+        public void extractRenderState(
+                net.minecraft.client.gui.GuiGraphicsExtractor graphics
+                /*? if <26.4 {*//*, int mouseX, int mouseY, float delta*//*?}*/
+        ) {
+            super.extractRenderState(graphics/*? if <26.4 {*//*, mouseX, mouseY, delta*//*?}*/);
+            graphics.centeredText(
+                    net.minecraft.client.Minecraft.getInstance().font,
+                    Component.translatable("config.darknessutils.title"),
+                    this.width / 2,
+                    6,
+                    0xFF000000 | settings.themePrimaryColor
+            );
         }
     }
 
