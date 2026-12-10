@@ -27,13 +27,12 @@ public abstract class HudOverlay26_4Mixin {
             return;
         }
 
-        // The 26.4 Renderable extraction API receives the graphics extractor only.
-        // Slot item origins are width / 2 - 88, height - 19.
+        // HUD coordinates already identify the hotbar's 16x16 item area.
         int firstSlotX = graphics.guiWidth() / 2 - 88;
         int slotY = graphics.guiHeight() - 19;
         for (int slot = 0; slot < 9; slot++) {
             if (SlotLocking.isLocked(slot)) {
-                LockOverlayRenderer.draw(graphics, firstSlotX + slot * 20, slotY);
+                LockOverlayRenderer.drawHotbar(graphics, firstSlotX + slot * 20, slotY);
             }
         }
     }
