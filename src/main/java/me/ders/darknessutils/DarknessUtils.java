@@ -166,7 +166,9 @@ public class DarknessUtils implements ClientModInitializer {
         // Defer the screen transition until command dispatch has finished. This is
         // important on newer client versions where changing screens during command
         // execution can be overwritten by the surrounding chat/command UI update.
-        client.execute(() -> {
+        // execute() may run inline when called from the client thread. schedule()
+        // always queues the transition, so chat cannot replace the screen afterward.
+        client.schedule(() -> {
             if (!FabricLoader.getInstance().isModLoaded("yet_another_config_lib_v3")) {
                 source.sendError(net.minecraft.network.chat.Component.translatable(
                         "message.darknessutils.config.yacl_required.message"
