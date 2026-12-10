@@ -7,6 +7,7 @@ import me.ders.darknessutils.DarknessUtils;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,8 +49,16 @@ public final class SlotLocking {
 
     private static void playLockSound(float pitch) {
         Minecraft client = Minecraft.getInstance();
-        if (DarknessUtils.CONFIG.playLockSounds() && client.player != null) {
-            client.player.playSound(SoundEvents.NOTE_BLOCK_PLING.value(), 0.5F, pitch);
+        if (DarknessUtils.CONFIG.playLockSounds() && client.player != null && client.level != null) {
+            // Play locally on the client. Player.playSound is not the reliable client-side
+            // playback path for this interaction in 26.4.
+            client.level.playLocalSound(
+                    client.player,
+                    SoundEvents.NOTE_BLOCK_PLING.value(),
+                    SoundSource.PLAYERS,
+                    0.5F,
+                    pitch
+            );
         }
     }
 
