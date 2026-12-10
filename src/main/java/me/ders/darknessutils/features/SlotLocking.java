@@ -6,7 +6,6 @@ import com.google.gson.JsonObject;
 import me.ders.darknessutils.DarknessUtils;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
@@ -82,34 +81,6 @@ public final class SlotLocking {
             } catch (ReflectiveOperationException exception) {
                 throw new IllegalStateException("Unable to play the slot-lock UI sound", exception);
             }
-        }
-    }
-
-    public static void handleLockKeyPress(Minecraft client) {
-        if (!DarknessUtils.CONFIG.doSlotLocking()
-                || client.player == null
-                || !(client.gui.screen() instanceof AbstractContainerScreen<?>)) {
-            return;
-        }
-
-        try {
-            boolean is26_4 = net.minecraft.SharedConstants.getCurrentVersion().id().startsWith("26.4");
-            // 26.4 returns the hovered SlotWidget; 26.3 returns the Slot itself.
-            // Both versions expose a no-argument getHoveredSlot() accessor.
-            Method getter = AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot");
-            getter.setAccessible(true);
-
-            Object hovered = getter.invoke(client.gui.screen());
-            if (is26_4 && hovered != null) {
-                hovered = hovered.getClass().getMethod("slot").invoke(hovered);
-            }
-
-            if (hovered instanceof net.minecraft.world.inventory.Slot slot) {
-                int lockedSlot = getPlayerSlotIndex(slot, client.player.getInventory());
-                if (lockedSlot >= 0) toggleSlot(lockedSlot);
-            }
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException("Could not retrieve the hovered inventory slot.", exception);
         }
     }
 
