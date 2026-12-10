@@ -34,7 +34,6 @@ public final class VersionedMixinPlugin implements IMixinConfigPlugin {
         }
 
         if (mixinClassName.endsWith("HandledScreenOverlay26_4Mixin")
-                || mixinClassName.endsWith("HudOverlay26_4Mixin")
                 || mixinClassName.endsWith("DarknessConfigTitle26_4Mixin")) {
             return version.startsWith("26.4");
         }
