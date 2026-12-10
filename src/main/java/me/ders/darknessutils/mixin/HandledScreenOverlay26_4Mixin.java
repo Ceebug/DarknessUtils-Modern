@@ -38,9 +38,9 @@ public abstract class HandledScreenOverlay26_4Mixin {
             return;
         }
 
-        // SlotWidget is positioned in screen coordinates; Slot.x/y are container-relative.
-        int x = darknessutils$getWidgetCoordinate("getX", slot.x);
-        int y = darknessutils$getWidgetCoordinate("getY", slot.y);
+        // SlotWidget coordinates are screen coordinates, unlike Slot.x/y.
+        int x = darknessutils$getWidgetCoordinate("getX");
+        int y = darknessutils$getWidgetCoordinate("getY");
         LockOverlayRenderer.draw(graphics, x, y);
     }
 
@@ -49,18 +49,24 @@ public abstract class HandledScreenOverlay26_4Mixin {
             return slot.getContainerSlot();
         }
 
-        // 26.4 stores equipment slots in PlayerEquipment rather than Inventory.
+        // PlayerEquipment uses EquipmentSlot indices:
+        // 0 main hand (an alias of the selected hotbar slot), 1 offhand,
+        // 2 feet, 3 legs, 4 chest, 5 head.
         if (slot.container.getClass().getSimpleName().equals("PlayerEquipment")) {
-            int equipmentIndex = slot.getContainerSlot();
-            if (equipmentIndex >= 0 && equipmentIndex <= 4) {
-                return 36 + equipmentIndex;
-            }
+            return switch (slot.getContainerSlot()) {
+                case 1 -> 40; // offhand
+                case 2 -> 36; // feet
+                case 3 -> 37; // legs
+                case 4 -> 38; // chest
+                case 5 -> 39; // head
+                default -> -1;
+            };
         }
 
         return -1;
     }
 
-    private int darknessutils$getWidgetCoordinate(String methodName, int fallback) {
+    private int darknessutils$getWidgetCoordinate(String methodName) {
         try {
             return ((Number) getClass().getMethod(methodName).invoke(this)).intValue();
         } catch (ReflectiveOperationException exception) {
