@@ -96,9 +96,6 @@ public final class DarknessConfigScreen {
         themeColors.option(themeColorOption("theme_tertiary_color", config.themeTertiaryColor,
                 () -> config.themeTertiaryColor, value -> config.themeTertiaryColor = value,
                 "config.darknessutils.description.theme_tertiary_color"));
-        themeColors.option(themeColorOption("theme_quaternary_color", config.themeQuaternaryColor,
-                () -> config.themeQuaternaryColor, value -> config.themeQuaternaryColor = value,
-                "config.darknessutils.description.theme_quaternary_color"));
         builder.category(themeColors.build());
 
 
@@ -166,8 +163,7 @@ public final class DarknessConfigScreen {
                                                    Supplier<Integer> getter, Consumer<Integer> setter,
                                                    String descriptionKey) {
         return Option.<Color>createBuilder()
-                .name(Component.translatable("config.darknessutils.option." + id)
-                        .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeQuaternaryColor))))
+                .name(Component.translatable("config.darknessutils.option." + id))
                 .description(OptionDescription.of(Component.translatable(descriptionKey)))
                 .binding(new Color(defaultValue), () -> new Color(getter.get()),
                         color -> setter.accept(color.getRGB() & 0xFFFFFF))
