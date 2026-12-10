@@ -26,8 +26,11 @@ public final class LockOverlayRenderer {
             );
             Object pipeline = pipelineField.get(null);
 
-            // In 26.4, SlotWidget bounds already identify the exact 16x16 slot item area.
-            invokeBlit(graphics, pipeline, x, y);
+            // 26.4 SlotWidget bounds are already the exact 16x16 item area.
+            // Keep the existing 26.3 inset unchanged.
+            int drawX = version.startsWith("26.4") ? x : x + 1;
+            int drawY = version.startsWith("26.4") ? y : y + 1;
+            invokeBlit(graphics, pipeline, drawX, drawY);
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Could not render the locked-slot overlay.", exception);
         }
