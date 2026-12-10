@@ -107,7 +107,7 @@ public final class DarknessConfigScreen {
                 .name(label("warning_sound"))
                 .binding("minecraft:block.amethyst_block.chime",
                         () -> config.warningSound, value -> config.warningSound = value)
-                .controller(option -> new SoundDropdownController(option,
+                .controller(option -> () -> new SoundDropdownController(option,
                         BuiltInRegistries.SOUND_EVENT.keySet().stream()
                                 .map(Object::toString).sorted().toList()))
                 .build());
