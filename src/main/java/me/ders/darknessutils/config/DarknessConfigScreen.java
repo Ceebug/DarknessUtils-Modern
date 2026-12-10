@@ -6,6 +6,7 @@ import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.OptionGroup;
 import dev.isxander.yacl3.api.utils.Dimension;
 import dev.isxander.yacl3.gui.AbstractWidget;
+import dev.isxander.yacl3.gui.YACLScreen;
 import dev.isxander.yacl3.gui.controllers.dropdown.DropdownStringController;
 import dev.isxander.yacl3.gui.controllers.dropdown.DropdownStringControllerElement;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
