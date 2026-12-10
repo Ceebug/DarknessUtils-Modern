@@ -148,7 +148,9 @@ public final class DarknessConfigScreen {
 
     private static Component tabName(String glyph, String translationKey) {
         Identifier font = Identifier.fromNamespaceAndPath("darknessutils", "icons");
-        return Component.literal(glyph).withStyle(style -> style.withFont(new FontDescription.Resource(font)))
+        return Component.empty()
+                .append(Component.literal(glyph)
+                        .withStyle(style -> style.withFont(new FontDescription.Resource(font))))
                 .append(Component.literal(" "))
                 .append(Component.translatable(translationKey));
     }
