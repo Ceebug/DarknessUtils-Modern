@@ -67,11 +67,13 @@ public class DarknessUtils implements ClientModInitializer {
                             false,
                             classLoader
                     );
-                    // Verify the exact method descriptor used by the 26.4 overlay mixin.
-                    // Merely loading SlotWidget would not catch a stale injection signature.
+                    // Match the full 26.4 render-hook descriptor, including mouse coordinates and partial ticks.
                     slotWidget.getDeclaredMethod(
                             "extractWidgetRenderState",
-                            net.minecraft.client.gui.GuiGraphicsExtractor.class
+                            net.minecraft.client.gui.GuiGraphicsExtractor.class,
+                            int.class,
+                            int.class,
+                            float.class
                     );
                     slotWidget.getMethod("slot");
                     slotWidget.getMethod("getX");
