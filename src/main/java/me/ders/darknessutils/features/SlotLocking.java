@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import me.ders.darknessutils.DarknessUtils;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
@@ -82,6 +83,64 @@ public final class SlotLocking {
                 throw new IllegalStateException("Unable to play the slot-lock UI sound", exception);
             }
         }
+    }
+
+    public static void handleLockKeyPress(Minecraft client) {
+        if (!DarknessUtils.CONFIG.doSlotLocking()
+                || client.player == null
+                || !(client.gui.screen() instanceof AbstractContainerScreen<?>)) {
+            return;
+        }
+
+        try {
+            boolean is26_4 = net.minecraft.SharedConstants.getCurrentVersion().id().startsWith("26.4");
+            Method getter = is26_4
+                    ? AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot", double.class, double.class)
+                    : AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot");
+            getter.setAccessible(true);
+
+            Object hovered;
+            if (is26_4) {
+                hovered = getter.invoke(
+                        client.gui.screen(),
+                        client.mouseHandler.getScaledXPos(client.getWindow()),
+                        client.mouseHandler.getScaledYPos(client.getWindow())
+                );
+                if (hovered != null) hovered = hovered.getClass().getMethod("slot").invoke(hovered);
+            } else {
+                hovered = getter.invoke(client.gui.screen());
+            }
+
+            if (hovered instanceof net.minecraft.world.inventory.Slot slot) {
+                int lockedSlot = getPlayerSlotIndex(slot, client.player.getInventory());
+                if (lockedSlot >= 0) toggleSlot(lockedSlot);
+            }
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not retrieve the hovered inventory slot.", exception);
+        }
+    }
+
+    public static int getPlayerSlotIndex(
+            net.minecraft.world.inventory.Slot slot,
+            net.minecraft.world.entity.player.Inventory inventory
+    ) {
+        if (slot.container == inventory) return slot.getContainerSlot();
+
+        if (slot.container.getClass().getName().equals(
+                "net.minecraft.world.entity.player.PlayerEquipment")) {
+            // PlayerEquipment uses EquipmentSlot#getIndex: feet=1, legs=2,
+            // chest=3, head=4, offhand=5. Slot-lock storage uses inventory indices 36-40.
+            return switch (slot.getContainerSlot()) {
+                case 1 -> 36;
+                case 2 -> 37;
+                case 3 -> 38;
+                case 4 -> 39;
+                case 5 -> 40;
+                default -> -1;
+            };
+        }
+
+        return -1;
     }
 
     public static void handleJoinWorld() {
