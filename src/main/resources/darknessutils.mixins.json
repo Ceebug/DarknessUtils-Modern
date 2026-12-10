@@ -11,6 +11,7 @@
     "HandledScreenOverlay26_3Mixin",
     "HandledScreenOverlay26_4Mixin",
     "HudOverlay26_3Mixin",
+    "HudOverlay26_4Mixin",
     "ScreenHandlerMixin",
     "SlotMixin",
     "YACLTabAreaMixin",
