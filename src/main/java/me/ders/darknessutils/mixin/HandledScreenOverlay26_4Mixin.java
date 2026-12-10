@@ -5,6 +5,7 @@ import me.ders.darknessutils.features.SlotLocking;
 import me.ders.darknessutils.render.LockOverlayRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -18,12 +19,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class HandledScreenOverlay26_4Mixin {
     @Shadow
     public abstract Slot slot();
-
-    @Shadow
-    public abstract int getX();
-
-    @Shadow
-    public abstract int getY();
 
     @Inject(
             method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
@@ -56,6 +51,7 @@ public abstract class HandledScreenOverlay26_4Mixin {
 
         // SlotWidget is positioned at (slot.x + leftPos - 1,
         // slot.y + topPos - 1); draw() applies the one-pixel inset.
-        LockOverlayRenderer.draw26_4(graphics, getX(), getY());
+        AbstractWidget widget = (AbstractWidget) (Object) this;
+        LockOverlayRenderer.draw26_4(graphics, widget.getX(), widget.getY());
     }
 }
