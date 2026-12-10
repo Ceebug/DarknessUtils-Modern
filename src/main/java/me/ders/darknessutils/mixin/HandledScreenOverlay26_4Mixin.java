@@ -14,17 +14,22 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(targets = "net.minecraft.client.gui.components.inventory.SlotWidget")
+import java.lang.reflect.Method;
+import java.util.List;
+
+@Mixin(targets = "net.minecraft.client.gui.components.inventory.SlotGroup")
 public abstract class HandledScreenOverlay26_4Mixin {
     @Shadow
-    public abstract Slot slot();
+    public abstract List<?> children();
+
+    private static Method darknessutils$slotAccessor;
 
     @Inject(
             method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("TAIL"),
             require = 1
     )
-    private void darknessutils$drawLockedSlotOverlay(
+    private void darknessutils$drawLockedSlotOverlays(
             GuiGraphicsExtractor graphics,
             CallbackInfo ci
     ) {
@@ -33,20 +38,36 @@ public abstract class HandledScreenOverlay26_4Mixin {
             return;
         }
 
-        Slot slot = slot();
         Inventory inventory = client.player.getInventory();
-        if (slot.container != inventory) {
-            return;
-        }
+        for (Object child : children()) {
+            if (!(child instanceof AbstractWidget widget)) {
+                continue;
+            }
 
-        // Player inventory slots use indices 0-40: hotbar, main inventory,
-        // armor and offhand. Do not exclude the first 36 slots.
-        int inventoryIndex = slot.getContainerSlot();
-        if (!SlotLocking.isLocked(inventoryIndex)) {
-            return;
-        }
+            Slot slot = darknessutils$getSlot(child);
+            if (!slot.isActive()) {
+                continue;
+            }
 
-        AbstractWidget widget = (AbstractWidget) (Object) this;
-        LockOverlayRenderer.draw26_4(graphics, widget.getX(), widget.getY());
+            int inventoryIndex = SlotLocking.getPlayerSlotIndex(slot, inventory);
+            if (inventoryIndex >= 0 && SlotLocking.isLocked(inventoryIndex)) {
+                // SlotWidget's bounds include a one-pixel border; draw26_4
+                // offsets to the exact 16x16 item area.
+                LockOverlayRenderer.draw26_4(graphics, widget.getX(), widget.getY());
+            }
+        }
+    }
+
+    private static Slot darknessutils$getSlot(Object widget) {
+        try {
+            Method accessor = darknessutils$slotAccessor;
+            if (accessor == null) {
+                accessor = widget.getClass().getMethod("slot");
+                darknessutils$slotAccessor = accessor;
+            }
+            return (Slot) accessor.invoke(widget);
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not read a 26.4 SlotWidget's slot.", exception);
+        }
     }
 }
