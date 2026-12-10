@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashSet;
@@ -51,9 +52,35 @@ public final class SlotLocking {
         Minecraft client = Minecraft.getInstance();
         if (DarknessUtils.CONFIG.playLockSounds()) {
             // Client UI playback is local to this player and does not depend on a world sound source.
-            client.getSoundManager().play(
-                    SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), pitch, 0.5F)
-            );
+            // The UI sound factory changed its first parameter from SoundEvent to
+            // Holder<SoundEvent> between supported Minecraft versions. Resolve the
+            // matching overload at runtime so this shared source compiles on both.
+            try {
+                Object soundHolder = SoundEvents.NOTE_BLOCK_PLING;
+                Object soundEvent = soundHolder.getClass().getMethod("value").invoke(soundHolder);
+
+                for (Method method : SimpleSoundInstance.class.getMethods()) {
+                    Class<?>[] parameters = method.getParameterTypes();
+                    if (!method.getName().equals("forUI") || parameters.length != 3
+                            || parameters[1] != float.class || parameters[2] != float.class) {
+                        continue;
+                    }
+
+                    Object soundArgument = parameters[0].isInstance(soundHolder) ? soundHolder
+                            : parameters[0].isInstance(soundEvent) ? soundEvent : null;
+                    if (soundArgument == null) continue;
+
+                    Object sound = method.invoke(null, soundArgument, pitch, 0.5F);
+                    client.getSoundManager().play(
+                            (net.minecraft.client.resources.sounds.SoundInstance) sound
+                    );
+                    return;
+                }
+
+                throw new NoSuchMethodException("No compatible SimpleSoundInstance.forUI overload");
+            } catch (ReflectiveOperationException exception) {
+                throw new IllegalStateException("Unable to play the slot-lock UI sound", exception);
+            }
         }
     }
 
