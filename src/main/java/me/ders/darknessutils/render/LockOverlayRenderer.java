@@ -1,4 +1,4 @@
-package me.ders.darknessutils.mixin;
+package me.ders.darknessutils.render;
 
 import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -7,13 +7,13 @@ import net.minecraft.resources.Identifier;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 
-final class LockOverlayRenderer {
+public final class LockOverlayRenderer {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath("darknessutils", "lock_overlay.png");
 
     private LockOverlayRenderer() {}
 
-    static void draw(GuiGraphicsExtractor graphics, int x, int y) {
+    public static void draw(GuiGraphicsExtractor graphics, int x, int y) {
         try {
             if (SharedConstants.getCurrentVersion().id().startsWith("26.4")) {
                 draw26_4(graphics, x, y);
