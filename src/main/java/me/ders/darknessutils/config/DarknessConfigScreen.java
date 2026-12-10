@@ -189,8 +189,14 @@ public final class DarknessConfigScreen {
         }
 
         @Override
-        public boolean matchingValue(String value) {
-            return matchesSoundSearch(value, inputField);
+        @Override
+        public String getString(String soundId) {
+            return soundDisplayName(soundId);
+        }
+
+        @Override
+        public boolean matchingValue(String soundId) {
+            return matchesSoundSearch(soundId, inputField);
         }
 
         @Override
@@ -203,14 +209,35 @@ public final class DarknessConfigScreen {
     }
 
     private static boolean matchesSoundSearch(String soundId, String query) {
-        String normalizedSound = normalizeSoundSearch(soundId);
         String normalizedQuery = normalizeSoundSearch(query);
         if (normalizedQuery.isBlank()) return true;
 
+        String searchableText = normalizeSoundSearch(soundId + " " + soundDisplayName(soundId));
         for (String term : normalizedQuery.split("\\s+")) {
-            if (!normalizedSound.contains(term)) return false;
+            if (!searchableText.contains(term)) return false;
         }
         return true;
+    }
+
+    private static String soundDisplayName(String soundId) {
+        String path = soundId.substring(soundId.indexOf(':') + 1);
+        String[] parts = path.split("[._/]+");
+        int start = parts.length > 1 && List.of("block", "entity", "item", "ambient", "music", "ui")
+                .contains(parts[0]) ? 1 : 0;
+
+        StringBuilder name = new StringBuilder();
+        for (int i = start; i < parts.length; i++) {
+            String part = parts[i];
+            if (part.endsWith("_block")) {
+                part = part.substring(0, part.length() - "_block".length());
+            }
+            if (part.isBlank()) continue;
+            if (!name.isEmpty()) name.append(' ');
+            name.append(Character.toUpperCase(part.charAt(0)));
+            if (part.length() > 1) name.append(part.substring(1));
+        }
+
+        return name.isEmpty() ? soundId : name.toString();
     }
 
     private static Comparator<String> soundSearchComparator(String query) {
