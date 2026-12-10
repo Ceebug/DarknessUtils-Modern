@@ -14,13 +14,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class HudOverlay26_3Mixin {
  @Inject(method="extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IILnet/minecraft/client/DeltaTracker;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/item/ItemStack;I)V",at=@At("HEAD"))
  private void darknessutils$drawLockedHotbarOverlay(GuiGraphicsExtractor graphics,int x,int y,DeltaTracker deltaTracker,Player player,ItemStack stack,int seed,CallbackInfo ci) {
-  drawOverlay(graphics,x);
+  drawOverlay(graphics,x,y);
  }
- private void drawOverlay(GuiGraphicsExtractor graphics,int x) {
+ private void drawOverlay(GuiGraphicsExtractor graphics,int x,int y) {
   if(!DarknessUtils.CONFIG.doSlotLocking()) return;
   int firstSlotX=graphics.guiWidth()/2-90+2;
   int relative=x-firstSlotX;
   if(relative<0||relative>8*20||relative%20!=0) return;
-  if(SlotLocking.isLocked(relative/20)) graphics.fill(x,0,x+16,16,0x88000000);
+  if(SlotLocking.isLocked(relative/20)) graphics.fill(x,y,x+16,y+16,0x88000000);
  }
 }
