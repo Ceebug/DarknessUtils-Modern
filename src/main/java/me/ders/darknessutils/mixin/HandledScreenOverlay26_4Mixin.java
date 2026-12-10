@@ -38,7 +38,7 @@ public abstract class HandledScreenOverlay26_4Mixin {
             return;
         }
 
-        // SlotWidget coordinates are screen coordinates, unlike Slot.x/y.
+        // SlotWidget coordinates are absolute screen coordinates.
         int x = darknessutils$getWidgetCoordinate("getX");
         int y = darknessutils$getWidgetCoordinate("getY");
         LockOverlayRenderer.draw(graphics, x, y);
@@ -49,16 +49,15 @@ public abstract class HandledScreenOverlay26_4Mixin {
             return slot.getContainerSlot();
         }
 
-        // PlayerEquipment uses EquipmentSlot indices:
-        // 0 main hand (an alias of the selected hotbar slot), 1 offhand,
-        // 2 feet, 3 legs, 4 chest, 5 head.
-        if (slot.container.getClass().getSimpleName().equals("PlayerEquipment")) {
+        if (slot.container.getClass().getName().equals("net.minecraft.world.entity.player.PlayerEquipment")) {
+            // EquipmentSlot#getIndex is the entity-slot index, not enum ordinal:
+            // feet=1, legs=2, chest=3, head=4, offhand=5.
             return switch (slot.getContainerSlot()) {
-                case 1 -> 40; // offhand
-                case 2 -> 36; // feet
-                case 3 -> 37; // legs
-                case 4 -> 38; // chest
-                case 5 -> 39; // head
+                case 1 -> 36;
+                case 2 -> 37;
+                case 3 -> 38;
+                case 4 -> 39;
+                case 5 -> 40;
                 default -> -1;
             };
         }
