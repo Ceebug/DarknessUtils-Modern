@@ -60,7 +60,7 @@
   "text.config.darkness-settings.option.cursedFunMummyOptions.color": "Mob Color",
   "text.config.darkness-settings.option.cursedFunMummyOptions.isEnabled": "Mob Highlight",
   "key.category.darknessutils.main": "DarknessUtils",
-  "config.darknessutils.title": "DarknessUtils Settings",
+  "config.darknessutils.title": "Darkness Config",
   "config.darknessutils.category.general": "Slot locking",
   "config.darknessutils.category.highlighting": "Highlighting",
   "config.darknessutils.category.warnings": "Warnings",
