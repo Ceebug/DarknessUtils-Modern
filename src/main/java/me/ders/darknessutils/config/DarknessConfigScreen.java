@@ -6,7 +6,6 @@ import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.OptionGroup;
 import dev.isxander.yacl3.api.utils.Dimension;
 import dev.isxander.yacl3.gui.AbstractWidget;
-import dev.isxander.yacl3.gui.YACLScreen;
 import dev.isxander.yacl3.gui.controllers.dropdown.DropdownStringController;
 import dev.isxander.yacl3.gui.controllers.dropdown.DropdownStringControllerElement;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
@@ -99,96 +98,7 @@ public final class DarknessConfigScreen {
         builder.category(themeColors.build());
 
 
-        return new DarknessConfigYACLScreen(builder.build(), parent, config);
-    }
-
-    private static final class DarknessConfigYACLScreen extends YACLScreen {
-        private final DarknessModSettings settings;
-
-        private DarknessConfigYACLScreen(YetAnotherConfigLib config, Screen parent, DarknessModSettings settings) {
-            super(config, parent);
-            this.settings = settings;
-        }
-
-        private static final int HEADER_HEIGHT = 20;
-        private static final int TAB_BAR_HEIGHT = 24;
-
-        @Override
-        protected void init() {
-            super.init();
-
-            // YACL creates its tab bar at y=0. Replace it with the same bar positioned
-            // below the header, then give the category tabs the matching content area.
-            var previousTabBar = tabNavigationBar;
-            removeWidget(previousTabBar);
-            tabNavigationBar = new HeaderScrollableNavigationBar(
-                    width,
-                    tabManager,
-                    previousTabBar.getTabs().stream()
-                            .map(tab -> (dev.isxander.yacl3.gui.tab.TabExt) tab)
-                            .toList()
-            );
-            addRenderableWidget(tabNavigationBar);
-
-            tabArea = new net.minecraft.client.gui.navigation.ScreenRectangle(
-                    0,
-                    HEADER_HEIGHT + TAB_BAR_HEIGHT - 1,
-                    width,
-                    height - HEADER_HEIGHT - TAB_BAR_HEIGHT + 1
-            );
-            tabManager.setTabArea(tabArea);
-
-            Component title = Component.translatable("config.darknessutils.title");
-            net.minecraft.client.gui.components.StringWidget titleWidget =
-                    new net.minecraft.client.gui.components.StringWidget(
-                            0, 0, width, HEADER_HEIGHT, title, net.minecraft.client.Minecraft.getInstance().font
-                    ) {
-                        public void extractWidgetRenderState(
-                                net.minecraft.client.gui.GuiGraphicsExtractor graphics,
-                                int mouseX,
-                                int mouseY,
-                                float delta
-                        ) {
-                            drawTitle(graphics);
-                        }
-
-                        public void extractWidgetRenderState(
-                                net.minecraft.client.gui.GuiGraphicsExtractor graphics
-                        ) {
-                            drawTitle(graphics);
-                        }
-
-                        private void drawTitle(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
-                            graphics.centeredText(
-                                    net.minecraft.client.Minecraft.getInstance().font,
-                                    title,
-                                    DarknessConfigYACLScreen.this.width / 2,
-                                    6,
-                                    0xFF000000 | settings.themePrimaryColor
-                            );
-                        }
-                    };
-            titleWidget.active = false;
-            addRenderableWidget(titleWidget);
-        }
-
-        private static final class HeaderScrollableNavigationBar
-                extends dev.isxander.yacl3.gui.tab.ScrollableNavigationBar {
-            private HeaderScrollableNavigationBar(
-                    int width,
-                    net.minecraft.client.gui.components.tabs.TabManager tabManager,
-                    Iterable<? extends dev.isxander.yacl3.gui.tab.TabExt> tabs
-            ) {
-                super(width, tabManager, tabs);
-                setY(HEADER_HEIGHT);
-                layout.setY(HEADER_HEIGHT);
-            }
-
-            @Override
-            public boolean isMouseOver(double mouseX, double mouseY) {
-                return mouseY >= HEADER_HEIGHT && mouseY <= HEADER_HEIGHT + TAB_BAR_HEIGHT;
-            }
-        }
+        return builder.build().generateScreen(parent);
     }
 
     private static OptionGroup warningGroup(String id, Supplier<Boolean> enabledGetter, Consumer<Boolean> enabledSetter,
