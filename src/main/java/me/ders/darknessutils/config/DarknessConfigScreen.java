@@ -37,14 +37,31 @@ public final class DarknessConfigScreen {
                 .title(Component.translatable("config.darknessutils.title")
                         .withStyle(style -> style.withColor(TextColor.fromRgb(config.themePrimaryColor))))
                 .save(config::save)
-                .screenInit(yaclScreen -> yaclScreen.addRenderableOnly((graphics, mouseX, mouseY, delta) ->
-                        graphics.centeredText(
-                                net.minecraft.client.Minecraft.getInstance().font,
-                                Component.translatable("config.darknessutils.title"),
-                                yaclScreen.width / 2,
-                                6,
-                                0xFF000000 | config.themePrimaryColor
-                        )));
+                .screenInit(yaclScreen -> {
+                    Component title = Component.translatable("config.darknessutils.title");
+                    net.minecraft.client.gui.components.StringWidget titleWidget =
+                            new net.minecraft.client.gui.components.StringWidget(
+                                    0, 0, 0, 0, title, net.minecraft.client.Minecraft.getInstance().font
+                            ) {
+                                @Override
+                                public void extractWidgetRenderState(
+                                        net.minecraft.client.gui.GuiGraphicsExtractor graphics,
+                                        int mouseX,
+                                        int mouseY,
+                                        float delta
+                                ) {
+                                    graphics.centeredText(
+                                            net.minecraft.client.Minecraft.getInstance().font,
+                                            title,
+                                            yaclScreen.width / 2,
+                                            6,
+                                            0xFF000000 | config.themePrimaryColor
+                                    );
+                                }
+                            };
+                    titleWidget.active = false;
+                    yaclScreen.addRenderableWidget(titleWidget);
+                });
 
         ConfigCategory.Builder general = ConfigCategory.createBuilder()
                 .name(tabName("\uE000", "config.darknessutils.category.general"));
