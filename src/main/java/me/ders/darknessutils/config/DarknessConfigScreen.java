@@ -176,7 +176,7 @@ public final class DarknessConfigScreen {
                 extends dev.isxander.yacl3.gui.tab.ScrollableNavigationBar {
             private HeaderScrollableNavigationBar(
                     int width,
-                    dev.isxander.yacl3.gui.tab.TabManager tabManager,
+                    net.minecraft.client.gui.components.tabs.TabManager tabManager,
                     Iterable<? extends dev.isxander.yacl3.gui.tab.TabExt> tabs
             ) {
                 super(width, tabManager, tabs);
