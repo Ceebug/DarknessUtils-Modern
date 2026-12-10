@@ -19,7 +19,7 @@ public abstract class YACLNavigationBarMixin {
             method = "arrangeElements(I)V",
             at = @At(
                     value = "INVOKE",
-                    target = "net/minecraft/client/gui/layouts/Layout;setY(I)V"
+                    target = "Lnet/minecraft/client/gui/layouts/Layout;setY(I)V"
             ),
             index = 0
     )
