@@ -26,11 +26,9 @@ public final class LockOverlayRenderer {
             );
             Object pipeline = pipelineField.get(null);
 
-            // 26.4 SlotWidget bounds are already the exact 16x16 item area.
-            // Keep the existing 26.3 inset unchanged.
-            int drawX = version.startsWith("26.4") ? x : x + 1;
-            int drawY = version.startsWith("26.4") ? y : y + 1;
-            invokeBlit(graphics, pipeline, drawX, drawY);
+            // The 26.4 widget origin is the slot's outer origin; the texture begins one pixel in.
+            // Preserve the existing 26.3 inset as well.
+            invokeBlit(graphics, pipeline, x + 1, y + 1);
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Could not render the locked-slot overlay.", exception);
         }
