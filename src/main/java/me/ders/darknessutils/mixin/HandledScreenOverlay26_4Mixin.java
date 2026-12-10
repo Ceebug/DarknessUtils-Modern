@@ -36,8 +36,8 @@ public abstract class HandledScreenOverlay26_4Mixin {
         Inventory inventory = client.player.getInventory();
         if (slot.container == inventory && SlotLocking.isLocked(slot.getContainerSlot())) {
             AbstractWidget widget = (AbstractWidget) (Object) this;
-            // SlotWidget's bounds include a one-pixel border around the 16x16 item area.
-            LockOverlayRenderer.draw(graphics, widget.getX() + 1, widget.getY() + 1);
+            // SlotWidget bounds are the 16x16 slot area in 26.4.
+            LockOverlayRenderer.draw(graphics, widget.getX(), widget.getY());
         }
     }
 }
