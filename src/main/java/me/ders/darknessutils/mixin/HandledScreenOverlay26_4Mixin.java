@@ -5,7 +5,6 @@ import me.ders.darknessutils.features.SlotLocking;
 import me.ders.darknessutils.render.LockOverlayRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,9 +35,8 @@ public abstract class HandledScreenOverlay26_4Mixin {
         Slot slot = slot();
         Inventory inventory = client.player.getInventory();
         if (slot.container == inventory && SlotLocking.isLocked(slot.getContainerSlot())) {
-            AbstractWidget widget = (AbstractWidget) (Object) this;
-            // SlotWidget's own extraction method renders the slot at its widget bounds.
-            LockOverlayRenderer.draw(graphics, widget.getX(), widget.getY());
+            // Use the underlying Slot coordinates, not SlotWidget's outer widget bounds.
+            LockOverlayRenderer.draw(graphics, slot.x, slot.y);
         }
     }
 }
