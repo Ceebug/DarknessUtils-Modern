@@ -138,13 +138,6 @@ public class DarknessUtils implements ClientModInitializer {
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> SlotLocking.handleJoinWorld());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            // Consume the registered mapping from the client tick instead of relying on
-            // AbstractContainerScreen.keyPressed, which no longer receives this key path
-            // consistently after the 26.4 SlotWidget input refactor.
-            if (lockBinding != null && lockBinding.consumeClick()) {
-                SlotLocking.handleLockKeyPress(client);
-            }
-
             long now = System.currentTimeMillis();
             if (now - lastDirtyCheck <= 2000) return;
 
