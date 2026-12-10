@@ -5,25 +5,26 @@ import me.ders.darknessutils.features.SlotLocking;
 import me.ders.darknessutils.render.LockOverlayRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(AbstractContainerScreen.class)
+@Mixin(targets = "net.minecraft.client.gui.components.inventory.SlotWidget")
 public abstract class HandledScreenOverlay26_4Mixin {
+    @Shadow
+    public abstract Slot slot();
+
     @Inject(
-            method = "extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;II)V",
+            method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("TAIL")
     )
     private void darknessutils$drawLockedSlotOverlay(
             GuiGraphicsExtractor graphics,
-            Slot slot,
-            int mouseX,
-            int mouseY,
             CallbackInfo ci
     ) {
         Minecraft client = Minecraft.getInstance();
@@ -31,10 +32,12 @@ public abstract class HandledScreenOverlay26_4Mixin {
             return;
         }
 
+        Slot slot = slot();
         Inventory inventory = client.player.getInventory();
         if (slot.container == inventory && SlotLocking.isLocked(slot.getContainerSlot())) {
-            // extractContents already translates the pose by leftPos/topPos.
-            LockOverlayRenderer.draw(graphics, slot.x, slot.y);
+            AbstractWidget widget = (AbstractWidget) (Object) this;
+            // SlotWidget's bounds include a one-pixel border around the 16x16 item area.
+            LockOverlayRenderer.draw(graphics, widget.getX() + 1, widget.getY() + 1);
         }
     }
 }
