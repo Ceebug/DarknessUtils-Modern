@@ -85,12 +85,6 @@ public class DarknessUtils implements ClientModInitializer {
                     )
             );
 
-            // Keep the standalone commands available as well. These unique roots avoid
-            // collisions with server-provided /darkness commands in multiplayer.
-            dispatcher.register(ClientCommands.literal("duconfig")
-                    .executes(context -> openConfig()));
-            dispatcher.register(ClientCommands.literal("darknessutilsconfig")
-                    .executes(context -> openConfig()));
         });
 
         lowDurabilityWarning = LowDurabilityWarning.getInstance();
