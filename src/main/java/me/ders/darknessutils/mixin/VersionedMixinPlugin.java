@@ -27,6 +27,15 @@ public final class VersionedMixinPlugin implements IMixinConfigPlugin {
             }
         }
 
+        if (mixinClassName.endsWith("HandledScreenAccessor")
+                || mixinClassName.endsWith("HandledScreenKeybind26_3Mixin")) {
+            return version.startsWith("26.3");
+        }
+
+        if (mixinClassName.endsWith("HandledScreenKeybind26_4Mixin")) {
+            return version.startsWith("26.4");
+        }
+
         if (mixinClassName.endsWith("HandledScreenOverlay26_3Mixin")
                 || mixinClassName.endsWith("HudOverlay26_3Mixin")
                 || mixinClassName.endsWith("DarknessConfigTitle26_3Mixin")) {
