@@ -5,10 +5,11 @@ import me.ders.darknessutils.features.SlotLocking;
 import me.ders.darknessutils.render.LockOverlayRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -18,17 +19,18 @@ import java.lang.reflect.Method;
 import java.util.List;
 
 /**
- * Draws locked-slot overlays after every SlotWidget in a 26.4 SlotGroup has
- * finished extracting its render state. The SlotWidget type is resolved
- * reflectively so this class can still compile against the 26.3 game jar.
+ * Extracts locked-slot overlays after the complete 26.4 inventory screen has
+ * extracted its slot groups and carried item. This keeps the overlay above
+ * every slot render operation instead of inserting it into an individual
+ * SlotWidget's render pass.
+ *
+ * All 26.4-only widget access is reflective so this mixin compiles against
+ * the 26.3 game jar used to produce the universal JAR.
  */
-@Mixin(targets = "net.minecraft.client.gui.components.inventory.SlotGroup")
+@Mixin(AbstractContainerScreen.class)
 public abstract class HandledScreenOverlay26_4Mixin {
-    @Shadow
-    public abstract List<?> children();
-
     @Inject(
-            method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("TAIL"),
             require = 1
     )
@@ -42,21 +44,41 @@ public abstract class HandledScreenOverlay26_4Mixin {
         }
 
         Inventory inventory = client.player.getInventory();
-        for (Object child : children()) {
-            Slot slot = darknessutils$getSlot(child);
-            if (slot == null || slot.container != inventory || !slot.isActive()) {
+        // 26.4 registers each SlotGroup as a screen child with addWidget().
+        // The groups then expose their SlotWidgets through children().
+        for (Object screenChild : ((Screen) (Object) this).children()) {
+            List<?> slotWidgets = darknessutils$getChildren(screenChild);
+            if (slotWidgets == null) {
                 continue;
             }
 
-            int inventoryIndex = SlotLocking.getPlayerSlotIndex(slot, inventory);
-            if (inventoryIndex >= 0 && SlotLocking.isLocked(inventoryIndex)) {
-                int x = darknessutils$getCoordinate(child, "getX");
-                int y = darknessutils$getCoordinate(child, "getY");
-                // SlotWidget is positioned at itemX - 1, itemY - 1 (18x18
-                // widget with a one-pixel border), so draw26_4's +1 inset
-                // lands exactly on the 16x16 item rectangle.
-                LockOverlayRenderer.draw26_4(graphics, x, y);
+            for (Object widget : slotWidgets) {
+                Slot slot = darknessutils$getSlot(widget);
+                if (slot == null || slot.container != inventory || !slot.isActive()) {
+                    continue;
+                }
+
+                int inventoryIndex = SlotLocking.getPlayerSlotIndex(slot, inventory);
+                if (inventoryIndex >= 0 && SlotLocking.isLocked(inventoryIndex)) {
+                    int x = darknessutils$getCoordinate(widget, "getX");
+                    int y = darknessutils$getCoordinate(widget, "getY");
+                    // SlotWidget is positioned at itemX - 1, itemY - 1 (18x18
+                    // widget with a one-pixel border); draw26_4 adds the inset.
+                    LockOverlayRenderer.draw26_4(graphics, x, y);
+                }
             }
+        }
+    }
+
+    private static List<?> darknessutils$getChildren(Object container) {
+        try {
+            Method accessor = container.getClass().getMethod("children");
+            Object value = accessor.invoke(container);
+            return value instanceof List<?> children ? children : null;
+        } catch (NoSuchMethodException exception) {
+            return null;
+        } catch (IllegalAccessException | InvocationTargetException exception) {
+            throw new IllegalStateException("Could not read a 26.4 inventory SlotGroup.", exception);
         }
     }
 
@@ -65,7 +87,9 @@ public abstract class HandledScreenOverlay26_4Mixin {
             Method accessor = widget.getClass().getMethod("slot");
             Object value = accessor.invoke(widget);
             return value instanceof Slot slot ? slot : null;
-        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException exception) {
+        } catch (NoSuchMethodException exception) {
+            return null;
+        } catch (IllegalAccessException | InvocationTargetException exception) {
             throw new IllegalStateException("Could not read a 26.4 inventory SlotWidget slot.", exception);
         }
     }
