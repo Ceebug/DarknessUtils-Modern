@@ -6,7 +6,6 @@ import me.ders.darknessutils.render.LockOverlayRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(SlotWidget.class)
+@Mixin(targets = "net.minecraft.client.gui.components.inventory.SlotWidget")
 public abstract class HandledScreenOverlay26_4Mixin {
     @Shadow
     public abstract Slot slot();
