@@ -106,5 +106,6 @@
   "config.darknessutils.warning.health_warning": "Health Warning",
   "config.darknessutils.warning.warning_sound": "Warning Sound",
   "config.darknessutils.option.warning_sound_enabled": "Play warning sounds",
-  "config.darknessutils.option.warning_sound": "Sound"
+  "config.darknessutils.option.warning_sound": "Sound",
+  "config.darknessutils.option.warning_sound.description": "Sound names are auto-generated, so may look weird, but you will probably prefer it like this over the in game IDs."
 }
