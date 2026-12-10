@@ -189,7 +189,6 @@ public final class DarknessConfigScreen {
         }
 
         @Override
-        @Override
         public String getString(String soundId) {
             return soundDisplayName(soundId);
         }
@@ -228,6 +227,9 @@ public final class DarknessConfigScreen {
         StringBuilder name = new StringBuilder();
         for (int i = start; i < parts.length; i++) {
             String part = parts[i];
+            if (part.equals("explode")) {
+                part = "explosion";
+            }
             if (part.endsWith("_block")) {
                 part = part.substring(0, part.length() - "_block".length());
             }
