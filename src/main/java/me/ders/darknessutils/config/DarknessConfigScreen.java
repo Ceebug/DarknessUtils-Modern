@@ -34,7 +34,8 @@ public final class DarknessConfigScreen {
     public static Screen create(Screen parent) {
         DarknessModSettings config = DarknessUtils.CONFIG;
         YetAnotherConfigLib.Builder builder = YetAnotherConfigLib.createBuilder()
-                .title(Component.translatable("config.darknessutils.title"))
+                .title(Component.translatable("config.darknessutils.title")
+                        .withStyle(style -> style.withColor(TextColor.fromRgb(config.themePrimaryColor))))
                 .save(config::save);
 
         ConfigCategory.Builder general = ConfigCategory.createBuilder()
@@ -119,7 +120,7 @@ public final class DarknessConfigScreen {
                 () -> config.warningSoundEnabled, value -> config.warningSoundEnabled = value));
         group.option(Option.<String>createBuilder()
                 .name(label("warning_sound"))
-                .description(OptionDescription.of(Component.translatable("config.darknessutils.option.warning_sound.description")))
+                .description(OptionDescription.of(description("config.darknessutils.option.warning_sound.description")))
                 .binding("minecraft:block.amethyst_block.chime",
                         () -> config.warningSound, value -> config.warningSound = value)
                 .controller(option -> () -> new SoundDropdownController(option,
@@ -301,5 +302,10 @@ public final class DarknessConfigScreen {
     private static Component label(String id) {
         return Component.translatable("config.darknessutils.option." + id)
                 .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeTertiaryColor)));
+    }
+
+    private static Component description(String translationKey) {
+        return Component.translatable(translationKey)
+                .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeQuaternaryColor)));
     }
 }
