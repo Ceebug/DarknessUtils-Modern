@@ -59,8 +59,11 @@ public final class SlotLocking {
                 Object soundHolder = SoundEvents.NOTE_BLOCK_PLING;
                 Object soundEvent = soundHolder;
                 try {
-                    soundEvent = soundHolder.getClass().getMethod("value").invoke(soundHolder);
-                } catch (NoSuchMethodException ignored) {
+                    Class<?> holderType = Class.forName("net.minecraft.core.Holder");
+                    if (holderType.isInstance(soundHolder)) {
+                        soundEvent = holderType.getMethod("value").invoke(soundHolder);
+                    }
+                } catch (ClassNotFoundException ignored) {
                     // Older versions may expose the SoundEvent directly.
                 }
 
