@@ -37,31 +37,7 @@ public final class DarknessConfigScreen {
                 .title(Component.translatable("config.darknessutils.title")
                         .withStyle(style -> style.withColor(TextColor.fromRgb(config.themePrimaryColor))))
                 .save(config::save)
-                .screenInit(yaclScreen -> {
-                    Component title = Component.translatable("config.darknessutils.title");
-                    net.minecraft.client.gui.components.StringWidget titleWidget =
-                            new net.minecraft.client.gui.components.StringWidget(
-                                    0, 0, 0, 0, title, net.minecraft.client.Minecraft.getInstance().font
-                            ) {
-                                @Override
-                                public void extractWidgetRenderState(
-                                        net.minecraft.client.gui.GuiGraphicsExtractor graphics,
-                                        int mouseX,
-                                        int mouseY,
-                                        float delta
-                                ) {
-                                    graphics.centeredText(
-                                            net.minecraft.client.Minecraft.getInstance().font,
-                                            title,
-                                            yaclScreen.width / 2,
-                                            6,
-                                            0xFF000000 | config.themePrimaryColor
-                                    );
-                                }
-                            };
-                    titleWidget.active = false;
-                    yaclScreen.addRenderableWidget(titleWidget);
-                });
+                ;
 
         ConfigCategory.Builder general = ConfigCategory.createBuilder()
                 .name(tabName("\uE000", "config.darknessutils.category.general"));
@@ -124,7 +100,45 @@ public final class DarknessConfigScreen {
         builder.category(themeColors.build());
 
 
-        return builder.build().generateScreen(parent);
+        return new DarknessConfigYACLScreen(builder.build(), parent, config);
+    }
+
+    private static final class DarknessConfigYACLScreen extends YACLScreen {
+        private final DarknessModSettings settings;
+
+        private DarknessConfigYACLScreen(YetAnotherConfigLib config, Screen parent, DarknessModSettings settings) {
+            super(config, parent);
+            this.settings = settings;
+        }
+
+        @Override
+        protected void init() {
+            super.init();
+
+            Component title = Component.translatable("config.darknessutils.title");
+            net.minecraft.client.gui.components.StringWidget titleWidget =
+                    new net.minecraft.client.gui.components.StringWidget(
+                            0, 0, 0, 0, title, net.minecraft.client.Minecraft.getInstance().font
+                    ) {
+                        @Override
+                        public void extractWidgetRenderState(
+                                net.minecraft.client.gui.GuiGraphicsExtractor graphics,
+                                int mouseX,
+                                int mouseY,
+                                float delta
+                        ) {
+                            graphics.centeredText(
+                                    net.minecraft.client.Minecraft.getInstance().font,
+                                    title,
+                                    DarknessConfigYACLScreen.this.width / 2,
+                                    6,
+                                    0xFF000000 | settings.themePrimaryColor
+                            );
+                        }
+                    };
+            titleWidget.active = false;
+            addRenderableWidget(titleWidget);
+        }
     }
 
     private static OptionGroup warningGroup(String id, Supplier<Boolean> enabledGetter, Consumer<Boolean> enabledSetter,
