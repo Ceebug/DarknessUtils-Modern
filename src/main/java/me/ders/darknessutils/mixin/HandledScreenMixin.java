@@ -39,13 +39,17 @@ public abstract class HandledScreenMixin {
             return slot.getContainerSlot();
         }
 
-        // 26.4 stores equipment slots in PlayerEquipment rather than Inventory.
         if (SharedConstants.getCurrentVersion().id().startsWith("26.4")
                 && slot.container.getClass().getSimpleName().equals("PlayerEquipment")) {
-            int equipmentIndex = slot.getContainerSlot();
-            if (equipmentIndex >= 0 && equipmentIndex <= 4) {
-                return 36 + equipmentIndex;
-            }
+            // EquipmentSlot indices: 1 offhand, 2 feet, 3 legs, 4 chest, 5 head.
+            return switch (slot.getContainerSlot()) {
+                case 1 -> 40;
+                case 2 -> 36;
+                case 3 -> 37;
+                case 4 -> 38;
+                case 5 -> 39;
+                default -> -1;
+            };
         }
 
         return -1;
