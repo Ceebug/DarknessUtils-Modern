@@ -20,15 +20,12 @@ public abstract class HandledScreenOverlay26_4Mixin {
     public abstract Slot slot();
 
     @Inject(
-            method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+            method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("TAIL"),
             require = 1
     )
     private void darknessutils$drawLockedSlotOverlay(
             GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTicks,
             CallbackInfo ci
     ) {
         Minecraft client = Minecraft.getInstance();
@@ -40,7 +37,7 @@ public abstract class HandledScreenOverlay26_4Mixin {
         Inventory inventory = client.player.getInventory();
         if (slot.container == inventory && SlotLocking.isLocked(slot.getContainerSlot())) {
             AbstractWidget widget = (AbstractWidget) (Object) this;
-            // SlotWidget bounds are the 16x16 slot area in 26.4.
+            // SlotWidget's own extraction method renders the slot at its widget bounds.
             LockOverlayRenderer.draw(graphics, widget.getX(), widget.getY());
         }
     }
