@@ -1,4 +1,4 @@
-name: Build and Test
+name: CI: Test and build mod
 # Build and launch-test a universal JAR independently against each supported Minecraft version.
 
 on:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build-and-test:
-    name: Build and test Minecraft ${{ matrix.minecraft }}
+    name: CI: Test and build mod (${{ matrix.minecraft }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -109,3 +109,39 @@ jobs:
           fi
 
           echo "Minecraft ${{ matrix.minecraft }} launched successfully with its own universal DarknessUtils JAR."
+
+  upload-mod-jar:
+    name: Upload tested mod JAR
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build universal mod JAR for artifact
+        run: |
+          chmod +x gradlew
+          ./gradlew clean build --no-daemon \
+            -Pminecraft_version="26.3" \
+            -Pminecraft_compatibility="26.3-26.4" \
+            -Pminecraft_version_range=">=26.3 <=26.4" \
+            -Pfabric_api_version="0.169.0+26.3" \
+            -Pyacl_version="3.9.7+26.3-fabric" \
+            -Pmodmenu_dependency="com.terraformersmc:modmenu:21.0.1"
+
+      - name: Upload single mod JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DarknessUtils-2.0.0
+          path: build/libs/DarknessUtils_*.jar
+          if-no-files-found: error
+          compression-level: 0
