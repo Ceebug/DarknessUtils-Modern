@@ -2,6 +2,7 @@ package me.ders.darknessutils.config;
 
 import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.Option;
+import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.OptionGroup;
 import dev.isxander.yacl3.api.utils.Dimension;
 import dev.isxander.yacl3.gui.AbstractWidget;
@@ -105,6 +106,7 @@ public final class DarknessConfigScreen {
                 () -> config.warningSoundEnabled, value -> config.warningSoundEnabled = value));
         group.option(Option.<String>createBuilder()
                 .name(label("warning_sound"))
+                .description(OptionDescription.of(Component.translatable("config.darknessutils.option.warning_sound.description")))
                 .binding("minecraft:block.amethyst_block.chime",
                         () -> config.warningSound, value -> config.warningSound = value)
                 .controller(option -> () -> new SoundDropdownController(option,
