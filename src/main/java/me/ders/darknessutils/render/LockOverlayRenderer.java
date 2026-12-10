@@ -17,7 +17,7 @@ public final class LockOverlayRenderer {
      * Draws an inventory-screen slot overlay. SlotWidget coordinates need the one-pixel inset.
      */
     public static void draw(GuiGraphicsExtractor graphics, int x, int y) {
-        draw(graphics, x + 1, y + 1);
+        drawAt(graphics, x + 1, y + 1);
     }
 
     /**
@@ -25,10 +25,10 @@ public final class LockOverlayRenderer {
      * so they must not receive the inventory-screen inset.
      */
     public static void drawHotbar(GuiGraphicsExtractor graphics, int x, int y) {
-        draw(graphics, x, y);
+        drawAt(graphics, x, y);
     }
 
-    private static void draw(GuiGraphicsExtractor graphics, int x, int y) {
+    private static void drawAt(GuiGraphicsExtractor graphics, int x, int y) {
         try {
             String version = SharedConstants.getCurrentVersion().id();
             Class<?> pipelineClass = Class.forName(
