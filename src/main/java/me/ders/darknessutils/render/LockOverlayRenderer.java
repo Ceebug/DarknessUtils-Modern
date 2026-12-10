@@ -9,62 +9,50 @@ import java.lang.reflect.Method;
 
 public final class LockOverlayRenderer {
     private static final Identifier TEXTURE =
-            Identifier.fromNamespaceAndPath("darknessutils", "lock_overlay.png");
+            Identifier.fromNamespaceAndPath("darknessutils", "textures/gui/lock_overlay.png");
 
     private LockOverlayRenderer() {}
 
     public static void draw(GuiGraphicsExtractor graphics, int x, int y) {
         try {
-            if (SharedConstants.getCurrentVersion().id().startsWith("26.4")) {
-                draw26_4(graphics, x, y);
-            } else {
-                draw26_3(graphics, x, y);
-            }
+            String version = SharedConstants.getCurrentVersion().id();
+            Class<?> pipelineClass = Class.forName(
+                    version.startsWith("26.4")
+                            ? "net.minecraft.client.gui.GuiPipeline"
+                            : "net.minecraft.client.renderer.RenderPipelines"
+            );
+            Field pipelineField = pipelineClass.getField(
+                    version.startsWith("26.4") ? "TEXTURED" : "GUI_TEXTURED"
+            );
+            Object pipeline = pipelineField.get(null);
+
+            invokeBlit(graphics, pipeline, x, y);
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Could not render the locked-slot overlay.", exception);
         }
     }
 
-    private static void draw26_3(GuiGraphicsExtractor graphics, int x, int y)
+    private static void invokeBlit(GuiGraphicsExtractor graphics, Object pipeline, int x, int y)
             throws ReflectiveOperationException {
-        Class<?> pipelineClass = Class.forName("net.minecraft.client.renderer.RenderPipelines");
-        Field pipelineField = pipelineClass.getField("GUI_TEXTURED");
-        Object pipeline = pipelineField.get(null);
-
-        invokeBlit(graphics, pipeline, new Object[]{
-                x, y, 0.0F, 0.0F, 16, 16, 256, 256, 256, 256
-        });
-    }
-
-    private static void draw26_4(GuiGraphicsExtractor graphics, int x, int y)
-            throws ReflectiveOperationException {
-        Class<?> pipelineClass = Class.forName("net.minecraft.client.gui.GuiPipeline");
-        Field pipelineField = pipelineClass.getField("TEXTURED");
-        Object pipeline = pipelineField.get(null);
-
-        invokeBlit(graphics, pipeline, new Object[]{
-                x, y, 0, 0, 16, 16, 16, 16
-        });
-    }
-
-    private static void invokeBlit(
-            GuiGraphicsExtractor graphics, Object pipeline, Object[] coordinates
-    ) throws ReflectiveOperationException {
         for (Method method : graphics.getClass().getMethods()) {
             Class<?>[] parameters = method.getParameterTypes();
             if (method.getName().equals("blit")
-                    && parameters.length == coordinates.length + 2
+                    && parameters.length == 10
                     && parameters[0].isInstance(pipeline)
-                    && parameters[1].isInstance(TEXTURE)) {
-                Object[] arguments = new Object[coordinates.length + 2];
-                arguments[0] = pipeline;
-                arguments[1] = TEXTURE;
-                System.arraycopy(coordinates, 0, arguments, 2, coordinates.length);
-                method.invoke(graphics, arguments);
+                    && parameters[1].isInstance(TEXTURE)
+                    && parameters[2] == int.class
+                    && parameters[3] == int.class
+                    && parameters[4] == float.class
+                    && parameters[5] == float.class
+                    && parameters[6] == int.class
+                    && parameters[7] == int.class
+                    && parameters[8] == int.class
+                    && parameters[9] == int.class) {
+                method.invoke(graphics, pipeline, TEXTURE, x, y, 0.0F, 0.0F, 16, 16, 256, 256);
                 return;
             }
         }
 
-        throw new NoSuchMethodException("No compatible GuiGraphicsExtractor.blit overload was found.");
+        throw new NoSuchMethodException("Could not find the textured GUI blit overload.");
     }
 }

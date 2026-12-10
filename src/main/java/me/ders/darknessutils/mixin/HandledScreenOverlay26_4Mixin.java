@@ -22,6 +22,12 @@ public abstract class HandledScreenOverlay26_4Mixin {
     @Final
     protected AbstractContainerMenu menu;
 
+    @Shadow
+    protected int leftPos;
+
+    @Shadow
+    protected int topPos;
+
     @Inject(
             method = "extractSlots(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("TAIL")
@@ -38,7 +44,7 @@ public abstract class HandledScreenOverlay26_4Mixin {
         Inventory inventory = client.player.getInventory();
         for (Slot slot : menu.slots) {
             if (slot.container == inventory && SlotLocking.isLocked(slot.getContainerSlot())) {
-                LockOverlayRenderer.draw(graphics, slot.x, slot.y);
+                LockOverlayRenderer.draw(graphics, leftPos + slot.x, topPos + slot.y);
             }
         }
     }
