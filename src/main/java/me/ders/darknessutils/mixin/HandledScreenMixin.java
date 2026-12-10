@@ -61,14 +61,31 @@ public abstract class HandledScreenMixin {
      */
     private Slot darknessutils$getHoveredSlotCompat() {
         try {
-            Method getter = AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot");
-            getter.setAccessible(true);
-            Object hovered = getter.invoke(this);
-            if (hovered == null) return null;
-            if (SharedConstants.getCurrentVersion().id().startsWith("26.4")) {
+            boolean is26_4 = SharedConstants.getCurrentVersion().id().startsWith("26.4");
+            Method getter;
+
+            if (is26_4) {
+                // 26.4 replaced the no-argument hovered-slot accessor with
+                // getHoveredSlot(double mouseX, double mouseY).
+                getter = AbstractContainerScreen.class.getDeclaredMethod(
+                        "getHoveredSlot",
+                        double.class,
+                        double.class
+                );
+                getter.setAccessible(true);
+                Minecraft client = Minecraft.getInstance();
+                Object hovered = getter.invoke(
+                        this,
+                        client.mouseHandler.getScaledXPos(client.getWindow()),
+                        client.mouseHandler.getScaledYPos(client.getWindow())
+                );
+                if (hovered == null) return null;
                 return (Slot) hovered.getClass().getMethod("slot").invoke(hovered);
             }
-            return (Slot) hovered;
+
+            getter = AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot");
+            getter.setAccessible(true);
+            return (Slot) getter.invoke(this);
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Could not retrieve the hovered inventory slot.", exception);
         }
