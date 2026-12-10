@@ -75,6 +75,33 @@ public class DarknessUtils implements ClientModInitializer {
                 throw new IllegalStateException("Could not load a mixin smoke-test target", exception);
             }
         }
+
+        if (Boolean.getBoolean("darknessutils.smokeTestYaclMixins")
+                && FabricLoader.getInstance().isModLoaded("yet_another_config_lib_v3")) {
+            net.minecraft.client.gui.screens.Screen[] previousScreen = new net.minecraft.client.gui.screens.Screen[1];
+            int[] smokeTestStage = {0};
+            ClientTickEvents.END_CLIENT_TICK.register(client -> {
+                if (smokeTestStage[0] == 0) {
+                    previousScreen[0] = client.gui.screen();
+                    try {
+                        // setScreen initializes the screen immediately, exercising YACL
+                        // option/controller creation as well as screen construction.
+                        client.gui.setScreen(DarknessConfigScreen.create(previousScreen[0]));
+                        smokeTestStage[0] = 1;
+                        org.slf4j.LoggerFactory.getLogger("DarknessUtils")
+                                .info("YACL config screen smoke-test opened successfully");
+                    } catch (RuntimeException | LinkageError exception) {
+                        throw new IllegalStateException("YACL config screen smoke-test failed", exception);
+                    }
+                } else if (smokeTestStage[0] == 1) {
+                    client.gui.setScreen(previousScreen[0]);
+                    smokeTestStage[0] = 2;
+                    org.slf4j.LoggerFactory.getLogger("DarknessUtils")
+                            .info("YACL config screen smoke-test completed successfully");
+                }
+            });
+        }
+
         lockBinding = registerKey("key.slotlock", InputConstants.KEY_LALT);
         fixBinding = registerKey("key.fix", InputConstants.KEY_G);
         healBinding = registerKey("key.heal", InputConstants.KEY_H);
