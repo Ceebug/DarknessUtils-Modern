@@ -62,13 +62,25 @@ public class DarknessUtils implements ClientModInitializer {
                 }
 
                 if (FabricLoader.getInstance().getRawGameVersion().startsWith("26.4")) {
-                    Class.forName(
+                    Class<?> slotWidget = Class.forName(
                             "net.minecraft.client.gui.components.inventory.SlotWidget",
                             false,
                             classLoader
                     );
+                    // Verify the exact method descriptor used by the 26.4 overlay mixin.
+                    // Merely loading SlotWidget would not catch a stale injection signature.
+                    slotWidget.getDeclaredMethod(
+                            "extractWidgetRenderState",
+                            net.minecraft.client.gui.GuiGraphicsExtractor.class,
+                            int.class,
+                            int.class,
+                            float.class
+                    );
+                    slotWidget.getMethod("slot");
+                    slotWidget.getMethod("getX");
+                    slotWidget.getMethod("getY");
                     org.slf4j.LoggerFactory.getLogger("DarknessUtils").info(
-                            "26.4 SlotWidget mixin smoke-test target loaded"
+                            "26.4 SlotWidget render hook and slot accessors verified"
                     );
                 }
             } catch (ClassNotFoundException exception) {
@@ -129,6 +141,13 @@ public class DarknessUtils implements ClientModInitializer {
 
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> SlotLocking.handleJoinWorld());
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            // Consume the registered mapping from the client tick instead of relying on
+            // AbstractContainerScreen.keyPressed, which no longer receives this key path
+            // consistently after the 26.4 SlotWidget input refactor.
+            if (lockBinding != null && lockBinding.consumeClick()) {
+                SlotLocking.handleLockKeyPress(client);
+            }
+
             long now = System.currentTimeMillis();
             if (now - lastDirtyCheck <= 2000) return;
 
