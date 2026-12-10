@@ -26,7 +26,8 @@ public final class LockOverlayRenderer {
             );
             Object pipeline = pipelineField.get(null);
 
-            invokeBlit(graphics, pipeline, x, y);
+            // Slot positions refer to the slot's outer origin; the 16x16 item area starts one pixel in.
+            invokeBlit(graphics, pipeline, x + 1, y + 1);
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Could not render the locked-slot overlay.", exception);
         }
