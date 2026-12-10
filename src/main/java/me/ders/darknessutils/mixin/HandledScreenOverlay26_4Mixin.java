@@ -19,12 +19,15 @@ public abstract class HandledScreenOverlay26_4Mixin {
     public abstract Slot slot();
 
     @Inject(
-            method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
+            method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
             at = @At("TAIL"),
             require = 1
     )
     private void darknessutils$drawLockedSlotOverlay(
             GuiGraphicsExtractor graphics,
+            int mouseX,
+            int mouseY,
+            float partialTick,
             CallbackInfo ci
     ) {
         Minecraft client = Minecraft.getInstance();
@@ -33,7 +36,7 @@ public abstract class HandledScreenOverlay26_4Mixin {
         }
 
         Slot slot = slot();
-        int lockedSlot = darknessutils$getPlayerSlotIndex(slot, client.player.getInventory());
+        int lockedSlot = SlotLocking.getPlayerSlotIndex(slot, client.player.getInventory());
         if (lockedSlot < 0 || !SlotLocking.isLocked(lockedSlot)) {
             return;
         }
@@ -42,27 +45,6 @@ public abstract class HandledScreenOverlay26_4Mixin {
         int x = darknessutils$getWidgetCoordinate("getX");
         int y = darknessutils$getWidgetCoordinate("getY");
         LockOverlayRenderer.draw(graphics, x, y);
-    }
-
-    private int darknessutils$getPlayerSlotIndex(Slot slot, Inventory inventory) {
-        if (slot.container == inventory) {
-            return slot.getContainerSlot();
-        }
-
-        if (slot.container.getClass().getName().equals("net.minecraft.world.entity.player.PlayerEquipment")) {
-            // EquipmentSlot#getIndex is the entity-slot index, not enum ordinal:
-            // feet=1, legs=2, chest=3, head=4, offhand=5.
-            return switch (slot.getContainerSlot()) {
-                case 1 -> 36;
-                case 2 -> 37;
-                case 3 -> 38;
-                case 4 -> 39;
-                case 5 -> 40;
-                default -> -1;
-            };
-        }
-
-        return -1;
     }
 
     private int darknessutils$getWidgetCoordinate(String methodName) {
