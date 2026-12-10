@@ -36,7 +36,15 @@ public final class DarknessConfigScreen {
         YetAnotherConfigLib.Builder builder = YetAnotherConfigLib.createBuilder()
                 .title(Component.translatable("config.darknessutils.title")
                         .withStyle(style -> style.withColor(TextColor.fromRgb(config.themePrimaryColor))))
-                .save(config::save);
+                .save(config::save)
+                .screenInit(yaclScreen -> yaclScreen.addRenderableOnly((graphics, mouseX, mouseY, delta) ->
+                        graphics.centeredText(
+                                net.minecraft.client.Minecraft.getInstance().font,
+                                Component.translatable("config.darknessutils.title"),
+                                yaclScreen.width / 2,
+                                6,
+                                0xFF000000 | config.themePrimaryColor
+                        )));
 
         ConfigCategory.Builder general = ConfigCategory.createBuilder()
                 .name(tabName("\uE000", "config.darknessutils.category.general"));
