@@ -46,13 +46,28 @@ jobs:
       - name: Build universal JAR against Minecraft ${{ matrix.minecraft }}
         run: |
           chmod +x gradlew
-          ./gradlew clean build --no-daemon \
-            -Pminecraft_version="${{ matrix.minecraft }}" \
-            -Pminecraft_compatibility="26.3-26.4" \
-            -Pminecraft_version_range=">=26.3 <=26.4" \
-            -Pfabric_api_version="${{ matrix.fabric_api }}" \
-            -Pyacl_version="${{ matrix.yacl }}" \
-            -Pmodmenu_dependency="${{ matrix.modmenu }}"
+          build_args=(clean build --no-daemon
+            -Pminecraft_version="${{ matrix.minecraft }}"
+            -Pminecraft_compatibility="26.3-26.4"
+            -Pminecraft_version_range=">=26.3 <=26.4"
+            -Pfabric_api_version="${{ matrix.fabric_api }}"
+            -Pyacl_version="${{ matrix.yacl }}"
+            -Pmodmenu_dependency="${{ matrix.modmenu }}")
+          build_ok=0
+          for attempt in 1 2 3; do
+            if ./gradlew "${build_args[@]}"; then
+              build_ok=1
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle dependency/build attempt $attempt failed; retrying after Maven rate-limit cooldown."
+              sleep 20
+            fi
+          done
+          if [ "$build_ok" -ne 1 ]; then
+            echo "Build failed after three attempts."
+            exit 1
+          fi
 
           jars=(build/libs/DarknessUtils_*.jar)
           if [ "${#jars[@]}" -ne 1 ]; then
@@ -130,13 +145,28 @@ jobs:
       - name: Build universal mod JAR for artifact
         run: |
           chmod +x gradlew
-          ./gradlew clean build --no-daemon \
-            -Pminecraft_version="26.3" \
-            -Pminecraft_compatibility="26.3-26.4" \
-            -Pminecraft_version_range=">=26.3 <=26.4" \
-            -Pfabric_api_version="0.169.0+26.3" \
-            -Pyacl_version="3.9.7+26.3-fabric" \
-            -Pmodmenu_dependency="com.terraformersmc:modmenu:21.0.1"
+          build_args=(clean build --no-daemon
+            -Pminecraft_version="26.3"
+            -Pminecraft_compatibility="26.3-26.4"
+            -Pminecraft_version_range=">=26.3 <=26.4"
+            -Pfabric_api_version="0.169.0+26.3"
+            -Pyacl_version="3.9.7+26.3-fabric"
+            -Pmodmenu_dependency="com.terraformersmc:modmenu:21.0.1")
+          build_ok=0
+          for attempt in 1 2 3; do
+            if ./gradlew "${build_args[@]}"; then
+              build_ok=1
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle dependency/build attempt $attempt failed; retrying after Maven rate-limit cooldown."
+              sleep 20
+            fi
+          done
+          if [ "$build_ok" -ne 1 ]; then
+            echo "Artifact build failed after three attempts."
+            exit 1
+          fi
 
       - name: Upload single mod JAR artifact
         uses: actions/upload-artifact@v4
