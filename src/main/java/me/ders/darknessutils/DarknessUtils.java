@@ -49,17 +49,30 @@ public class DarknessUtils implements ClientModInitializer {
     public void onInitializeClient() {
         org.slf4j.LoggerFactory.getLogger("DarknessUtils").info("DarknessUtils client initialized");
 
-        if (Boolean.getBoolean("darknessutils.smokeTestYaclMixins")
-                && FabricLoader.getInstance().isModLoaded("yet_another_config_lib_v3")) {
+        if (Boolean.getBoolean("darknessutils.smokeTestMixins")) {
             try {
                 ClassLoader classLoader = DarknessUtils.class.getClassLoader();
-                Class.forName("dev.isxander.yacl3.gui.YACLScreen", false, classLoader);
-                Class.forName("dev.isxander.yacl3.gui.tab.ScrollableNavigationBar", false, classLoader);
-                org.slf4j.LoggerFactory.getLogger("DarknessUtils").info(
-                        "YACL title mixin smoke-test targets loaded"
-                );
+                if (FabricLoader.getInstance().isModLoaded("yet_another_config_lib_v3")) {
+                    Class.forName("dev.isxander.yacl3.gui.YACLScreen", false, classLoader);
+                    Class.forName("dev.isxander.yacl3.gui.tab.ScrollableNavigationBar", false, classLoader);
+                    org.slf4j.LoggerFactory.getLogger("DarknessUtils").info(
+                            "YACL title mixin smoke-test targets loaded"
+                    );
+                }
+
+                if (FabricLoader.getInstance().getRawGameVersion().startsWith("26.4")) {
+                    // Force SlotWidget to load so Mixin validates and applies the 26.4 inventory overlay injection.
+                    Class.forName(
+                            "net.minecraft.client.gui.components.inventory.SlotWidget",
+                            false,
+                            classLoader
+                    );
+                    org.slf4j.LoggerFactory.getLogger("DarknessUtils").info(
+                            "26.4 SlotWidget mixin smoke-test target loaded"
+                    );
+                }
             } catch (ClassNotFoundException exception) {
-                throw new IllegalStateException("Could not load YACL title mixin smoke-test targets", exception);
+                throw new IllegalStateException("Could not load a mixin smoke-test target", exception);
             }
         }
         lockBinding = registerKey("key.slotlock", InputConstants.KEY_LALT);
