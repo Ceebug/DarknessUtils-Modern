@@ -111,10 +111,8 @@
   "config.darknessutils.option.theme_primary_color": "Primary",
   "config.darknessutils.option.theme_secondary_color": "Secondary",
   "config.darknessutils.option.theme_tertiary_color": "Tertiary",
-  "config.darknessutils.option.theme_quaternary_color": "Quaternary",
   "config.darknessutils.description.theme_primary_color": "Main accent used for the config screen title and tab names.",
   "config.darknessutils.description.theme_secondary_color": "Used for section headings.",
   "config.darknessutils.description.theme_tertiary_color": "Used for setting labels.",
-  "config.darknessutils.description.theme_quaternary_color": "Used for descriptions and supporting text.",
   "config.darknessutils.option.warning_sound.description": "Sound names are auto-generated, so may look weird, but you will probably prefer it like this over the in game IDs."
 }
