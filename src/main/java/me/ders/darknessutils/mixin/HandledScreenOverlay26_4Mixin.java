@@ -35,8 +35,19 @@ public abstract class HandledScreenOverlay26_4Mixin {
         Slot slot = slot();
         Inventory inventory = client.player.getInventory();
         if (slot.container == inventory && SlotLocking.isLocked(slot.getContainerSlot())) {
-            // Use the underlying Slot coordinates, not SlotWidget's outer widget bounds.
-            LockOverlayRenderer.draw(graphics, slot.x, slot.y);
+            // SlotWidget is positioned in screen coordinates; Slot.x/y are only container-relative.
+            // Read the widget position so inventory, crafting, and equipment slots use their real origin.
+            int x = darknessutils$getWidgetCoordinate("getX", slot.x);
+            int y = darknessutils$getWidgetCoordinate("getY", slot.y);
+            LockOverlayRenderer.draw(graphics, x, y);
+        }
+    }
+
+    private int darknessutils$getWidgetCoordinate(String methodName, int fallback) {
+        try {
+            return ((Number) getClass().getMethod(methodName).invoke(this)).intValue();
+        } catch (ReflectiveOperationException exception) {
+            throw new IllegalStateException("Could not read SlotWidget " + methodName + " coordinate.", exception);
         }
     }
 }
