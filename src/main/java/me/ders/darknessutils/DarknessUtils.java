@@ -9,6 +9,7 @@ import me.ders.darknessutils.features.SlotLocking;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -49,7 +50,7 @@ public class DarknessUtils implements ClientModInitializer {
     public void onInitializeClient() {
         org.slf4j.LoggerFactory.getLogger("DarknessUtils").info("DarknessUtils client initialized");
 
-        if (Boolean.getBoolean("darknessutils.smokeTestMixins")) {
+        if (Boolean.getBoolean("darknessutils.smokeTestYaclMixins")) {
             try {
                 ClassLoader classLoader = DarknessUtils.class.getClassLoader();
                 if (FabricLoader.getInstance().isModLoaded("yet_another_config_lib_v3")) {
@@ -81,10 +82,9 @@ public class DarknessUtils implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
             dispatcher.register(ClientCommands.literal("darkness")
                     .then(ClientCommands.literal("config")
-                            .executes(context -> openConfig())
+                            .executes(context -> openConfig(context.getSource()))
                     )
             );
-
         });
 
         lowDurabilityWarning = LowDurabilityWarning.getInstance();
@@ -133,9 +133,31 @@ public class DarknessUtils implements ClientModInitializer {
         });
     }
 
-    private static int openConfig() {
-        Minecraft client = Minecraft.getInstance();
-        client.gui.setScreen(DarknessConfigScreen.create(client.gui.screen()));
+    private static int openConfig(FabricClientCommandSource source) {
+        Minecraft client = source.getClient();
+
+        // Defer the screen transition until command dispatch has finished. This is
+        // important on newer client versions where changing screens during command
+        // execution can be overwritten by the surrounding chat/command UI update.
+        client.execute(() -> {
+            if (!FabricLoader.getInstance().isModLoaded("yet_another_config_lib_v3")) {
+                source.sendError(net.minecraft.network.chat.Component.translatable(
+                        "message.darknessutils.config.yacl_required.message"
+                ));
+                return;
+            }
+
+            try {
+                client.gui.setScreen(DarknessConfigScreen.create(client.gui.screen()));
+            } catch (RuntimeException | LinkageError exception) {
+                org.slf4j.LoggerFactory.getLogger("DarknessUtils")
+                        .error("Failed to create the DarknessUtils config screen", exception);
+                source.sendError(net.minecraft.network.chat.Component.translatable(
+                        "message.darknessutils.config.open_failed"
+                ));
+            }
+        });
+
         return 1;
     }
 
