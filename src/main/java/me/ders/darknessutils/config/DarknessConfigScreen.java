@@ -99,54 +99,7 @@ public final class DarknessConfigScreen {
         builder.category(themeColors.build());
 
 
-        return new DarknessConfigYACLScreen(builder.build(), parent, config);
-    }
-
-    private static final class DarknessConfigYACLScreen extends YACLScreen {
-        private final DarknessModSettings settings;
-
-        private DarknessConfigYACLScreen(YetAnotherConfigLib config, Screen parent, DarknessModSettings settings) {
-            super(config, parent);
-            this.settings = settings;
-        }
-
-        @Override
-        protected void init() {
-            super.init();
-
-            Component title = Component.translatable("config.darknessutils.title");
-            net.minecraft.client.gui.components.StringWidget titleWidget =
-                    new net.minecraft.client.gui.components.StringWidget(
-                            0, 0, 0, 0, title, net.minecraft.client.Minecraft.getInstance().font
-                    ) {
-                        public void extractWidgetRenderState(
-                                net.minecraft.client.gui.GuiGraphicsExtractor graphics,
-                                int mouseX,
-                                int mouseY,
-                                float delta
-                        ) {
-                            drawTitle(graphics);
-                        }
-
-                        public void extractWidgetRenderState(
-                                net.minecraft.client.gui.GuiGraphicsExtractor graphics
-                        ) {
-                            drawTitle(graphics);
-                        }
-
-                        private void drawTitle(net.minecraft.client.gui.GuiGraphicsExtractor graphics) {
-                            graphics.centeredText(
-                                    net.minecraft.client.Minecraft.getInstance().font,
-                                    title,
-                                    DarknessConfigYACLScreen.this.width / 2,
-                                    6,
-                                    0xFF000000 | settings.themePrimaryColor
-                            );
-                        }
-                    };
-            titleWidget.active = false;
-            addRenderableWidget(titleWidget);
-        }
+        return builder.build().generateScreen(parent);
     }
 
     private static OptionGroup warningGroup(String id, Supplier<Boolean> enabledGetter, Consumer<Boolean> enabledSetter,
