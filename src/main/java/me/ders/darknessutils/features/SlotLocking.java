@@ -94,21 +94,14 @@ public final class SlotLocking {
 
         try {
             boolean is26_4 = net.minecraft.SharedConstants.getCurrentVersion().id().startsWith("26.4");
-            Method getter = is26_4
-                    ? AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot", double.class, double.class)
-                    : AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot");
+            // 26.4 returns the hovered SlotWidget; 26.3 returns the Slot itself.
+            // Both versions expose a no-argument getHoveredSlot() accessor.
+            Method getter = AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot");
             getter.setAccessible(true);
 
-            Object hovered;
-            if (is26_4) {
-                hovered = getter.invoke(
-                        client.gui.screen(),
-                        client.mouseHandler.getScaledXPos(client.getWindow()),
-                        client.mouseHandler.getScaledYPos(client.getWindow())
-                );
-                if (hovered != null) hovered = hovered.getClass().getMethod("slot").invoke(hovered);
-            } else {
-                hovered = getter.invoke(client.gui.screen());
+            Object hovered = getter.invoke(client.gui.screen());
+            if (is26_4 && hovered != null) {
+                hovered = hovered.getClass().getMethod("slot").invoke(hovered);
             }
 
             if (hovered instanceof net.minecraft.world.inventory.Slot slot) {
