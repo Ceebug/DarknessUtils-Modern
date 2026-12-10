@@ -32,7 +32,7 @@ public abstract class DarknessConfigTitle26_3Mixin {
                 x,
                 6,
                 0xFF000000 | DarknessUtils.CONFIG.themePrimaryColor,
-                false
+                true
         );
     }
 }
