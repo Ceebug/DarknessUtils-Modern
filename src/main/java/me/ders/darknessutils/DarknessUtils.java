@@ -71,10 +71,7 @@ public class DarknessUtils implements ClientModInitializer {
                     // Merely loading SlotWidget would not catch a stale injection signature.
                     slotWidget.getDeclaredMethod(
                             "extractWidgetRenderState",
-                            net.minecraft.client.gui.GuiGraphicsExtractor.class,
-                            int.class,
-                            int.class,
-                            float.class
+                            net.minecraft.client.gui.GuiGraphicsExtractor.class
                     );
                     slotWidget.getMethod("slot");
                     slotWidget.getMethod("getX");
