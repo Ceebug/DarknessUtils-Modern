@@ -16,6 +16,13 @@
     },
     {
       "type": "bitmap",
+      "file": "darknessutils:font/theme_colors.png",
+      "ascent": 12,
+      "height": 16,
+      "chars": ["\uE003"]
+    },
+    {
+      "type": "bitmap",
       "file": "darknessutils:font/highlighting.png",
       "ascent": 12,
       "height": 16,

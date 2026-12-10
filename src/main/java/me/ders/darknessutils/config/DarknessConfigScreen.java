@@ -17,6 +17,7 @@ import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import me.ders.darknessutils.DarknessUtils;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
@@ -37,7 +38,7 @@ public final class DarknessConfigScreen {
                 .save(config::save);
 
         ConfigCategory.Builder general = ConfigCategory.createBuilder()
-                .name(tabName("\uE000", "config.darknessutils.category.general"));
+                .name(tabName("\uE000", "config.darknessutils.category.general", config.themePrimaryColor));
         general.option(boolOption("slot_locking", config.doSlotLocking,
                 config::doSlotLocking, value -> config.doSlotLocking = value));
         general.option(boolOption("lock_sounds", config.playLockSounds,
@@ -45,7 +46,7 @@ public final class DarknessConfigScreen {
         builder.category(general.build());
 
         ConfigCategory.Builder warnings = ConfigCategory.createBuilder()
-                .name(tabName("\uE001", "config.darknessutils.category.warnings"));
+                .name(tabName("\uE001", "config.darknessutils.category.warnings", config.themePrimaryColor));
         warnings.group(warningGroup("low_durability_warning", () -> config.lowDurabilityWarningEnabled,
                 value -> config.lowDurabilityWarningEnabled = value,
                 () -> config.lowDurabilityWarningThresholdPercent,
@@ -58,7 +59,7 @@ public final class DarknessConfigScreen {
         builder.category(warnings.build());
 
         ConfigCategory.Builder highlighting = ConfigCategory.createBuilder()
-                .name(tabName("\uE002", "config.darknessutils.category.highlighting"));
+                .name(tabName("\uE002", "config.darknessutils.category.highlighting", config.themePrimaryColor));
         highlighting.option(boolOption("boss_highlights", config.showBossHighlights,
                 config::showBossHighlights, value -> config.showBossHighlights = value));
         highlighting.group(bossGroup("skeleton_king", config.skeletonKingOptions));
@@ -83,6 +84,18 @@ public final class DarknessConfigScreen {
         highlighting.group(bossGroup("frost_stray", config.frostStrayOptions));
         builder.category(highlighting.build());
 
+        ConfigCategory.Builder themeColors = ConfigCategory.createBuilder()
+                .name(tabName("\uE003", "config.darknessutils.category.theme_colors", config.themePrimaryColor));
+        themeColors.option(colorOption("theme_primary_color", config.themePrimaryColor,
+                () -> config.themePrimaryColor, value -> config.themePrimaryColor = value));
+        themeColors.option(colorOption("theme_secondary_color", config.themeSecondaryColor,
+                () -> config.themeSecondaryColor, value -> config.themeSecondaryColor = value));
+        themeColors.option(colorOption("theme_tertiary_color", config.themeTertiaryColor,
+                () -> config.themeTertiaryColor, value -> config.themeTertiaryColor = value));
+        themeColors.option(colorOption("theme_quaternary_color", config.themeQuaternaryColor,
+                () -> config.themeQuaternaryColor, value -> config.themeQuaternaryColor = value));
+        builder.category(themeColors.build());
+
 
         return builder.build().generateScreen(parent);
     }
@@ -91,7 +104,7 @@ public final class DarknessConfigScreen {
                                              Supplier<Integer> thresholdGetter, Consumer<Integer> thresholdSetter,
                                              int defaultThreshold) {
         OptionGroup.Builder group = OptionGroup.createBuilder()
-                .name(Component.translatable("config.darknessutils.warning." + id));
+                .name(groupName("config.darknessutils.warning." + id));
         group.option(boolOption("enable_warning", true, enabledGetter, enabledSetter));
         group.option(sliderOption(id + "_threshold", defaultThreshold, 1, 100,
                 thresholdGetter, thresholdSetter));
@@ -101,7 +114,7 @@ public final class DarknessConfigScreen {
 
     private static OptionGroup warningSoundGroup(DarknessModSettings config) {
         OptionGroup.Builder group = OptionGroup.createBuilder()
-                .name(Component.translatable("config.darknessutils.warning.warning_sound"));
+                .name(groupName("config.darknessutils.warning.warning_sound"));
         group.option(boolOption("warning_sound_enabled", true,
                 () -> config.warningSoundEnabled, value -> config.warningSoundEnabled = value));
         group.option(Option.<String>createBuilder()
@@ -118,7 +131,7 @@ public final class DarknessConfigScreen {
 
     private static OptionGroup bossGroup(String id, BossOptions.Entry options) {
         OptionGroup.Builder group = OptionGroup.createBuilder()
-                .name(Component.translatable("config.darknessutils.boss." + id));
+                .name(groupName("config.darknessutils.boss." + id));
         group.option(boolOption("highlight_enabled", true,
                 () -> options.isEnabled, value -> options.isEnabled = value));
         group.option(colorOption("highlight_color", options.color,
@@ -269,16 +282,24 @@ public final class DarknessConfigScreen {
         return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
     }
 
-    private static Component tabName(String glyph, String translationKey) {
+    private static Component tabName(String glyph, String translationKey, int color) {
         Identifier font = Identifier.fromNamespaceAndPath("darknessutils", "icons");
         return Component.empty()
                 .append(Component.literal(glyph)
-                        .withStyle(style -> style.withFont(new FontDescription.Resource(font))))
+                        .withStyle(style -> style.withFont(new FontDescription.Resource(font))
+                                .withColor(TextColor.fromRgb(color))))
                 .append(Component.literal(" "))
-                .append(Component.translatable(translationKey));
+                .append(Component.translatable(translationKey)
+                        .withStyle(style -> style.withColor(TextColor.fromRgb(color))));
+    }
+
+    private static Component groupName(String translationKey) {
+        return Component.translatable(translationKey)
+                .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeSecondaryColor)));
     }
 
     private static Component label(String id) {
-        return Component.translatable("config.darknessutils.option." + id);
+        return Component.translatable("config.darknessutils.option." + id)
+                .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeTertiaryColor)));
     }
 }

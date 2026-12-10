@@ -64,6 +64,7 @@
   "config.darknessutils.category.general": "Slot locking",
   "config.darknessutils.category.highlighting": "Highlighting",
   "config.darknessutils.category.warnings": "Warnings",
+  "config.darknessutils.category.theme_colors": "Theme Colors",
   "config.darknessutils.option.slot_locking": "Enable slot locking",
   "config.darknessutils.option.lock_sounds": "Play slot lock sounds",
   "config.darknessutils.option.boss_highlights": "Enable boss highlights",
@@ -107,5 +108,9 @@
   "config.darknessutils.warning.warning_sound": "Warning Sound",
   "config.darknessutils.option.warning_sound_enabled": "Play warning sounds",
   "config.darknessutils.option.warning_sound": "Sound",
+  "config.darknessutils.option.theme_primary_color": "Primary",
+  "config.darknessutils.option.theme_secondary_color": "Secondary",
+  "config.darknessutils.option.theme_tertiary_color": "Tertiary",
+  "config.darknessutils.option.theme_quaternary_color": "Quaternary",
   "config.darknessutils.option.warning_sound.description": "Sound names are auto-generated, so may look weird, but you will probably prefer it like this over the in game IDs."
 }
