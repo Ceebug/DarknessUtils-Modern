@@ -27,7 +27,6 @@ public class DarknessModSettings {
     public int themePrimaryColor = 0x8955F2;
     public int themeSecondaryColor = 0xD68EF9;
     public int themeTertiaryColor = 0xC494F9;
-    public int themeQuaternaryColor = 0xD8C2FB;
 
     public BossOptions.SkeletonKingOptions skeletonKingOptions = new BossOptions.SkeletonKingOptions();
     public BossOptions.ZombieKingOptions zombieKingOptions = new BossOptions.ZombieKingOptions();
