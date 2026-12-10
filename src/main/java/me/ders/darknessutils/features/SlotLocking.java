@@ -59,19 +59,17 @@ public final class SlotLocking {
                 Object soundHolder = SoundEvents.NOTE_BLOCK_PLING;
                 Object soundEvent = soundHolder;
                 try {
-                    // 26.4 exposes registry-backed Holder<SoundEvent> values;
-                    // older supported versions may expose the SoundEvent directly.
                     soundEvent = soundHolder.getClass().getMethod("value").invoke(soundHolder);
                 } catch (NoSuchMethodException ignored) {
-                    // The value is already a SoundEvent on versions without Holder constants.
+                    // Older versions may expose the SoundEvent directly.
                 }
 
                 for (Method method : SimpleSoundInstance.class.getMethods()) {
                     Class<?>[] parameters = method.getParameterTypes();
-                    // Both supported APIs use forUI(sound, pitch). In 26.4 the
-                    // first argument is Holder<SoundEvent>; it is not a 3-arg API.
-                    if (!method.getName().equals("forUI") || parameters.length != 2
-                            || parameters[1] != float.class) {
+                    if (!method.getName().equals("forUI")
+                            || (parameters.length != 2 && parameters.length != 3)
+                            || parameters[1] != float.class
+                            || (parameters.length == 3 && parameters[2] != float.class)) {
                         continue;
                     }
 
@@ -79,14 +77,16 @@ public final class SlotLocking {
                             : parameters[0].isInstance(soundEvent) ? soundEvent : null;
                     if (soundArgument == null) continue;
 
-                    Object sound = method.invoke(null, soundArgument, pitch);
+                    Object sound = parameters.length == 3
+                            ? method.invoke(null, soundArgument, pitch, 0.5F)
+                            : method.invoke(null, soundArgument, pitch);
                     client.getSoundManager().play(
                             (net.minecraft.client.resources.sounds.SoundInstance) sound
                     );
                     return;
                 }
 
-                throw new NoSuchMethodException("No compatible two-argument SimpleSoundInstance.forUI overload");
+                throw new NoSuchMethodException("No compatible SimpleSoundInstance.forUI overload");
             } catch (ReflectiveOperationException exception) {
                 throw new IllegalStateException("Unable to play the slot-lock UI sound", exception);
             }
