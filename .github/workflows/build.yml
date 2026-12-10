@@ -1,4 +1,4 @@
-name: CI: Test and build mod
+name: 'CI: Test and build mod'
 # Build and launch-test a universal JAR independently against each supported Minecraft version.
 
 on:
@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build-and-test:
-    name: CI: Test and build mod (${{ matrix.minecraft }})
+    name: 'CI: Test and build mod (${{ matrix.minecraft }})'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
