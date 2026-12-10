@@ -20,15 +20,12 @@ public abstract class HandledScreenOverlay26_4Mixin {
     public abstract Slot slot();
 
     @Inject(
-            method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+            method = "extractWidgetRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At("TAIL"),
             require = 1
     )
     private void darknessutils$drawLockedSlotOverlay(
             GuiGraphicsExtractor graphics,
-            int mouseX,
-            int mouseY,
-            float partialTick,
             CallbackInfo ci
     ) {
         Minecraft client = Minecraft.getInstance();
