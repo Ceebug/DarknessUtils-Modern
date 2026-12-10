@@ -26,36 +26,10 @@ public final class LockOverlayRenderer {
      * inventory slot on 26.4.
      */
     public static void draw26_4(GuiGraphicsExtractor graphics, int x, int y) {
-        drawAt26_4(graphics, x + 1, y + 1);
-    }
-
-    private static void drawAt26_4(GuiGraphicsExtractor graphics, int x, int y) {
-        try {
-            // This pipeline-free overload accepts normalized UVs and maps the
-            // complete texture to the 16x16 slot rectangle.
-            for (Method method : graphics.getClass().getMethods()) {
-                Class<?>[] parameters = method.getParameterTypes();
-                if (method.getName().equals("blit")
-                        && parameters.length == 9
-                        && parameters[0].isInstance(TEXTURE)
-                        && parameters[1] == int.class
-                        && parameters[2] == int.class
-                        && parameters[3] == int.class
-                        && parameters[4] == int.class
-                        && parameters[5] == float.class
-                        && parameters[6] == float.class
-                        && parameters[7] == float.class
-                        && parameters[8] == float.class) {
-                    method.invoke(graphics, TEXTURE, x, y, x + 16, y + 16,
-                            0.0F, 1.0F, 0.0F, 1.0F);
-                    return;
-                }
-            }
-
-            throw new NoSuchMethodException("Could not find the 26.4 normalized-UV textured blit overload.");
-        } catch (ReflectiveOperationException exception) {
-            throw new IllegalStateException("Could not render the 26.4 locked-slot overlay.", exception);
-        }
+        // The lock sprite occupies only the top-left 16x16 pixels of a 256x256
+        // texture. Use the pipeline blit overload with explicit texture size;
+        // normalized 0..1 UVs would scale the entire 256x256 image into the slot.
+        drawAt(graphics, x + 1, y + 1);
     }
 
     /**
