@@ -13,7 +13,11 @@
     "HudOverlay26_3Mixin",
     "HudOverlay26_4Mixin",
     "ScreenHandlerMixin",
-    "SlotMixin"
+    "SlotMixin",
+    "YACLTabAreaMixin",
+    "YACLNavigationBarMixin",
+    "DarknessConfigTitle26_3Mixin",
+    "DarknessConfigTitle26_4Mixin"
   ],
   "client": [],
   "injectors": {
