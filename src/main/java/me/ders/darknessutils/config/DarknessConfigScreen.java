@@ -87,14 +87,18 @@ public final class DarknessConfigScreen {
 
         ConfigCategory.Builder themeColors = ConfigCategory.createBuilder()
                 .name(tabName("\uE003", "config.darknessutils.category.theme_colors", config.themePrimaryColor));
-        themeColors.option(colorOption("theme_primary_color", config.themePrimaryColor,
-                () -> config.themePrimaryColor, value -> config.themePrimaryColor = value));
-        themeColors.option(colorOption("theme_secondary_color", config.themeSecondaryColor,
-                () -> config.themeSecondaryColor, value -> config.themeSecondaryColor = value));
-        themeColors.option(colorOption("theme_tertiary_color", config.themeTertiaryColor,
-                () -> config.themeTertiaryColor, value -> config.themeTertiaryColor = value));
-        themeColors.option(colorOption("theme_quaternary_color", config.themeQuaternaryColor,
-                () -> config.themeQuaternaryColor, value -> config.themeQuaternaryColor = value));
+        themeColors.option(themeColorOption("theme_primary_color", config.themePrimaryColor,
+                () -> config.themePrimaryColor, value -> config.themePrimaryColor = value,
+                "config.darknessutils.description.theme_primary_color"));
+        themeColors.option(themeColorOption("theme_secondary_color", config.themeSecondaryColor,
+                () -> config.themeSecondaryColor, value -> config.themeSecondaryColor = value,
+                "config.darknessutils.description.theme_secondary_color"));
+        themeColors.option(themeColorOption("theme_tertiary_color", config.themeTertiaryColor,
+                () -> config.themeTertiaryColor, value -> config.themeTertiaryColor = value,
+                "config.darknessutils.description.theme_tertiary_color"));
+        themeColors.option(themeColorOption("theme_quaternary_color", config.themeQuaternaryColor,
+                () -> config.themeQuaternaryColor, value -> config.themeQuaternaryColor = value,
+                "config.darknessutils.description.theme_quaternary_color"));
         builder.category(themeColors.build());
 
 
@@ -155,6 +159,19 @@ public final class DarknessConfigScreen {
                 .name(label(id))
                 .binding(defaultValue, getter, setter)
                 .controller(option -> IntegerSliderControllerBuilder.create(option).range(min, max).step(1))
+                .build();
+    }
+
+    private static Option<Color> themeColorOption(String id, int defaultValue,
+                                                   Supplier<Integer> getter, Consumer<Integer> setter,
+                                                   String descriptionKey) {
+        return Option.<Color>createBuilder()
+                .name(label(id))
+                .description(OptionDescription.of(Component.translatable(descriptionKey)
+                        .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeQuaternaryColor)))))
+                .binding(new Color(defaultValue), () -> new Color(getter.get()),
+                        color -> setter.accept(color.getRGB() & 0xFFFFFF))
+                .controller(option -> ColorControllerBuilder.create(option).allowAlpha(false))
                 .build();
     }
 
