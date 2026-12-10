@@ -26,7 +26,7 @@ public abstract class DarknessConfigTitle26_4Mixin {
                 x,
                 6,
                 0xFF000000 | DarknessUtils.CONFIG.themePrimaryColor,
-                false
+                true
         );
     }
 }
