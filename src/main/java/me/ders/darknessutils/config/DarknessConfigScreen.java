@@ -163,6 +163,15 @@ public final class DarknessConfigScreen {
             super(option, values, false, false);
         }
 
+        /**
+         * Search text is not itself a sound ID. Accept it while typing, then resolve
+         * it to a registered sound through getValidValue when the field is committed.
+         */
+        @Override
+        public boolean isValueValid(String value) {
+            return true;
+        }
+
         @Override
         protected String getValidValue(String query, int offset) {
             if (offset == -1) return getString();
