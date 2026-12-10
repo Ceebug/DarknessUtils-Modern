@@ -119,20 +119,6 @@ public final class SlotLocking {
     ) {
         if (slot.container == inventory) return slot.getContainerSlot();
 
-        if (slot.container.getClass().getName().equals(
-                "net.minecraft.world.entity.player.PlayerEquipment")) {
-            // PlayerEquipment uses EquipmentSlot#getIndex: feet=1, legs=2,
-            // chest=3, head=4, offhand=5. Slot-lock storage uses inventory indices 36-40.
-            return switch (slot.getContainerSlot()) {
-                case 1 -> 36;
-                case 2 -> 37;
-                case 3 -> 38;
-                case 4 -> 39;
-                case 5 -> 40;
-                default -> -1;
-            };
-        }
-
         return -1;
     }
 
