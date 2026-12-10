@@ -48,6 +48,20 @@ public class DarknessUtils implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         org.slf4j.LoggerFactory.getLogger("DarknessUtils").info("DarknessUtils client initialized");
+
+        if (Boolean.getBoolean("darknessutils.smokeTestYaclMixins")
+                && FabricLoader.getInstance().isModLoaded("yet_another_config_lib_v3")) {
+            try {
+                ClassLoader classLoader = DarknessUtils.class.getClassLoader();
+                Class.forName("dev.isxander.yacl3.gui.YACLScreen", false, classLoader);
+                Class.forName("dev.isxander.yacl3.gui.tab.ScrollableNavigationBar", false, classLoader);
+                org.slf4j.LoggerFactory.getLogger("DarknessUtils").info(
+                        "YACL title mixin smoke-test targets loaded"
+                );
+            } catch (ClassNotFoundException exception) {
+                throw new IllegalStateException("Could not load YACL title mixin smoke-test targets", exception);
+            }
+        }
         lockBinding = registerKey("key.slotlock", InputConstants.KEY_LALT);
         fixBinding = registerKey("key.fix", InputConstants.KEY_G);
         healBinding = registerKey("key.heal", InputConstants.KEY_H);
