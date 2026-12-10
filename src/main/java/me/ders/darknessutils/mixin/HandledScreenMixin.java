@@ -37,23 +37,49 @@ public abstract class HandledScreenMixin {
     }
 
     /**
-     * 26.3 returns Slot; 26.4 returns SlotWidget. Both versions expose the
-     * no-argument getHoveredSlot accessor.
+     * Resolve the slot under the cursor across both supported screen implementations.
+     * 26.3 exposes getHoveredSlot(mouseX, mouseY); newer slot-widget screens may
+     * expose either that overload or a no-argument accessor.
      */
     private Slot darknessutils$getHoveredSlotCompat() {
         try {
-            boolean is26_4 = net.minecraft.SharedConstants.getCurrentVersion().id().startsWith("26.4");
-            Method getter = AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot");
-            getter.setAccessible(true);
-            Object hovered = getter.invoke(this);
-
-            if (is26_4 && hovered != null) {
-                hovered = hovered.getClass().getMethod("slot").invoke(hovered);
+            java.lang.reflect.Method getter;
+            Object hovered;
+            try {
+                getter = AbstractContainerScreen.class.getDeclaredMethod(
+                        "getHoveredSlot", double.class, double.class
+                );
+                getter.setAccessible(true);
+                double mouseX = clientMouseX();
+                double mouseY = clientMouseY();
+                hovered = getter.invoke(this, mouseX, mouseY);
+            } catch (NoSuchMethodException ignored) {
+                getter = AbstractContainerScreen.class.getDeclaredMethod("getHoveredSlot");
+                getter.setAccessible(true);
+                hovered = getter.invoke(this);
             }
 
-            return hovered instanceof Slot slot ? slot : null;
+            if (hovered instanceof Slot slot) {
+                return slot;
+            }
+            if (hovered != null) {
+                java.lang.reflect.Method slotGetter = hovered.getClass().getMethod("slot");
+                Object slot = slotGetter.invoke(hovered);
+                return slot instanceof Slot result ? result : null;
+            }
+            return null;
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Could not retrieve the hovered inventory slot.", exception);
         }
+    }
+
+    private double clientMouseX() {
+        Minecraft client = Minecraft.getInstance();
+        return client.mouseHandler.getScaledXPos(client.getWindow());
+    }
+
+    private double clientMouseY() {
+        Minecraft client = Minecraft.getInstance();
+        return client.mouseHandler.getScaledYPos(client.getWindow());
     }
 }
