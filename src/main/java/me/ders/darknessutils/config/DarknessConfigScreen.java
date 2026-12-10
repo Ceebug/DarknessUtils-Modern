@@ -15,6 +15,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import me.ders.darknessutils.DarknessUtils;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -37,7 +38,15 @@ public final class DarknessConfigScreen {
                 .title(Component.translatable("config.darknessutils.title")
                         .withStyle(style -> style.withColor(TextColor.fromRgb(config.themePrimaryColor))))
                 .save(config::save)
-                ;
+                .screenInit(yaclScreen -> ScreenEvents.afterExtract(yaclScreen).register(
+                        (screen, graphics, mouseX, mouseY, delta) -> graphics.centeredText(
+                                net.minecraft.client.Minecraft.getInstance().font,
+                                Component.translatable("config.darknessutils.title"),
+                                screen.width / 2,
+                                6,
+                                0xFF000000 | config.themePrimaryColor
+                        )
+                ));
 
         ConfigCategory.Builder general = ConfigCategory.createBuilder()
                 .name(tabName("\uE000", "config.darknessutils.category.general"));
