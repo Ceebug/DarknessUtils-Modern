@@ -19,19 +19,35 @@ repositories {
         name = "Terraformers"
         url = "https://maven.terraformersmc.com/releases/"
     }
-    maven {
-        name = "Modrinth"
-        url = "https://api.modrinth.com/maven"
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
     }
 }
+
+// YACL 3.9.11 only targeted 26.4-pre-1. Use the final 26.4 port when
+// building against the 26.4 release, even if CI supplies the older matrix pin.
+def yaclVersion = project.minecraft_version.toString().startsWith("26.4")
+        ? "3.9.12+26.4-fabric"
+        : project.yacl_version
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
     // Separate optional mods; do not bundle either dependency into the output JAR.
-    implementation "maven.modrinth:yacl:${project.yacl_version}"
-    implementation "com.terraformersmc:modmenu:${project.modmenu_version}"
+    implementation "maven.modrinth:yacl:${yaclVersion}"
+    implementation(project.findProperty("modmenu_dependency") ?: "com.terraformersmc:modmenu:${project.modmenu_version}")
+    productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    // Load the optional config library in CI so the YACL mixins are exercised by the launch smoke test.
+    productionRuntimeMods "maven.modrinth:yacl:${yaclVersion}"
 }
 
 def modVersion = project.version.toString()
@@ -80,4 +96,15 @@ publishing {
             from components.java
         }
     }
+}
+
+tasks.register("runProductionClientSmoke", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    // Run the built production JAR with the real Fabric launcher, not Loom's dev classpath.
+    mods.from(fileTree("build/libs") {
+        include("*.jar")
+        exclude("*-sources.jar")
+    })
+    mods.from(configurations.productionRuntimeMods)
+    runDir = file("build/smoke-run")
+    useXVFB = true
 }

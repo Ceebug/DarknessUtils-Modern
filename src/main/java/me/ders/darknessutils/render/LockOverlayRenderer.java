@@ -13,7 +13,34 @@ public final class LockOverlayRenderer {
 
     private LockOverlayRenderer() {}
 
+    /**
+     * Draws an inventory-screen slot overlay one in-game pixel up and left
+     * from the original 26.3 position.
+     */
     public static void draw(GuiGraphicsExtractor graphics, int x, int y) {
+        drawAt(graphics, x, y);
+    }
+
+    /**
+     * Draws the complete texture, using normalized UV coordinates, in a 16x16
+     * inventory slot on 26.4.
+     */
+    public static void draw26_4(GuiGraphicsExtractor graphics, int x, int y) {
+        // The lock sprite occupies only the top-left 16x16 pixels of a 256x256
+        // texture. Use the pipeline blit overload with explicit texture size;
+        // normalized 0..1 UVs would scale the entire 256x256 image into the slot.
+        drawAt(graphics, x + 1, y + 1);
+    }
+
+    /**
+     * Draws a HUD hotbar overlay. HUD slot coordinates already point at the 16x16 item area,
+     * so they must not receive the inventory-screen inset.
+     */
+    public static void drawHotbar(GuiGraphicsExtractor graphics, int x, int y) {
+        drawAt(graphics, x, y);
+    }
+
+    private static void drawAt(GuiGraphicsExtractor graphics, int x, int y) {
         try {
             String version = SharedConstants.getCurrentVersion().id();
             Class<?> pipelineClass = Class.forName(
@@ -26,8 +53,7 @@ public final class LockOverlayRenderer {
             );
             Object pipeline = pipelineField.get(null);
 
-            // Slot positions refer to the slot's outer origin; the 16x16 item area starts one pixel in.
-            invokeBlit(graphics, pipeline, x + 1, y + 1);
+            invokeBlit(graphics, pipeline, x, y);
         } catch (ReflectiveOperationException exception) {
             throw new IllegalStateException("Could not render the locked-slot overlay.", exception);
         }

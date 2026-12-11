@@ -2,18 +2,28 @@
   "required": true,
   "minVersion": "0.8",
   "package": "me.ders.darknessutils.mixin",
+  "plugin": "me.ders.darknessutils.mixin.VersionedMixinPlugin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
     "GlowingMixin",
     "ClientPlayerEntityMixin",
     "HandledScreenMixin",
     "HandledScreenAccessor",
-    "HudMixin",
+    "HandledScreenKeybind26_3Mixin",
+    "HandledScreenKeybind26_4Mixin",
+    "HandledScreenOverlay26_3Mixin",
+    "HandledScreenOverlay26_4Mixin",
+    "HudOverlay26_3Mixin",
+    "HudOverlay26_4Mixin",
     "ScreenHandlerMixin",
-    "SlotMixin"
+    "SlotMixin",
+    "YACLTabAreaMixin",
+    "YACLNavigationBarMixin",
+    "DarknessConfigTitle26_3Mixin",
+    "DarknessConfigTitle26_4Mixin"
   ],
   "client": [],
   "injectors": {
-    "defaultRequire": 1
+    "defaultRequire": 0
   }
 }

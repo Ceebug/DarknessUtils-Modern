@@ -2,18 +2,29 @@ package me.ders.darknessutils.config;
 
 import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.Option;
+import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.OptionGroup;
+import dev.isxander.yacl3.api.utils.Dimension;
+import dev.isxander.yacl3.gui.AbstractWidget;
+import dev.isxander.yacl3.gui.YACLScreen;
+import dev.isxander.yacl3.gui.controllers.dropdown.DropdownStringController;
+import dev.isxander.yacl3.gui.controllers.dropdown.DropdownStringControllerElement;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.ColorControllerBuilder;
-import dev.isxander.yacl3.api.controller.DropdownStringControllerBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
 import me.ders.darknessutils.DarknessUtils;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
 
 import java.awt.Color;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -23,11 +34,12 @@ public final class DarknessConfigScreen {
     public static Screen create(Screen parent) {
         DarknessModSettings config = DarknessUtils.CONFIG;
         YetAnotherConfigLib.Builder builder = YetAnotherConfigLib.createBuilder()
-                .title(Component.translatable("config.darknessutils.title"))
+                .title(Component.translatable("config.darknessutils.title")
+                        .withStyle(style -> style.withColor(TextColor.fromRgb(config.themePrimaryColor))))
                 .save(config::save);
 
         ConfigCategory.Builder general = ConfigCategory.createBuilder()
-                .name(Component.translatable("config.darknessutils.category.general"));
+                .name(tabName("\uE000", "config.darknessutils.category.general"));
         general.option(boolOption("slot_locking", config.doSlotLocking,
                 config::doSlotLocking, value -> config.doSlotLocking = value));
         general.option(boolOption("lock_sounds", config.playLockSounds,
@@ -35,7 +47,7 @@ public final class DarknessConfigScreen {
         builder.category(general.build());
 
         ConfigCategory.Builder warnings = ConfigCategory.createBuilder()
-                .name(Component.translatable("config.darknessutils.category.warnings"));
+                .name(tabName("\uE001", "config.darknessutils.category.warnings"));
         warnings.group(warningGroup("low_durability_warning", () -> config.lowDurabilityWarningEnabled,
                 value -> config.lowDurabilityWarningEnabled = value,
                 () -> config.lowDurabilityWarningThresholdPercent,
@@ -48,7 +60,7 @@ public final class DarknessConfigScreen {
         builder.category(warnings.build());
 
         ConfigCategory.Builder highlighting = ConfigCategory.createBuilder()
-                .name(Component.translatable("config.darknessutils.category.highlighting"));
+                .name(tabName("\uE002", "config.darknessutils.category.highlighting"));
         highlighting.option(boolOption("boss_highlights", config.showBossHighlights,
                 config::showBossHighlights, value -> config.showBossHighlights = value));
         highlighting.group(bossGroup("skeleton_king", config.skeletonKingOptions));
@@ -73,6 +85,19 @@ public final class DarknessConfigScreen {
         highlighting.group(bossGroup("frost_stray", config.frostStrayOptions));
         builder.category(highlighting.build());
 
+        ConfigCategory.Builder themeColors = ConfigCategory.createBuilder()
+                .name(tabName("\uE003", "config.darknessutils.category.theme_colors"));
+        themeColors.option(themeColorOption("theme_primary_color", config.themePrimaryColor,
+                () -> config.themePrimaryColor, value -> config.themePrimaryColor = value,
+                "config.darknessutils.description.theme_primary_color"));
+        themeColors.option(themeColorOption("theme_secondary_color", config.themeSecondaryColor,
+                () -> config.themeSecondaryColor, value -> config.themeSecondaryColor = value,
+                "config.darknessutils.description.theme_secondary_color"));
+        themeColors.option(themeColorOption("theme_tertiary_color", config.themeTertiaryColor,
+                () -> config.themeTertiaryColor, value -> config.themeTertiaryColor = value,
+                "config.darknessutils.description.theme_tertiary_color"));
+        builder.category(themeColors.build());
+
 
         return builder.build().generateScreen(parent);
     }
@@ -81,7 +106,7 @@ public final class DarknessConfigScreen {
                                              Supplier<Integer> thresholdGetter, Consumer<Integer> thresholdSetter,
                                              int defaultThreshold) {
         OptionGroup.Builder group = OptionGroup.createBuilder()
-                .name(Component.translatable("config.darknessutils.warning." + id));
+                .name(groupName("config.darknessutils.warning." + id));
         group.option(boolOption("enable_warning", true, enabledGetter, enabledSetter));
         group.option(sliderOption(id + "_threshold", defaultThreshold, 1, 100,
                 thresholdGetter, thresholdSetter));
@@ -91,25 +116,24 @@ public final class DarknessConfigScreen {
 
     private static OptionGroup warningSoundGroup(DarknessModSettings config) {
         OptionGroup.Builder group = OptionGroup.createBuilder()
-                .name(Component.translatable("config.darknessutils.warning.warning_sound"));
+                .name(groupName("config.darknessutils.warning.warning_sound"));
         group.option(boolOption("warning_sound_enabled", true,
                 () -> config.warningSoundEnabled, value -> config.warningSoundEnabled = value));
         group.option(Option.<String>createBuilder()
                 .name(label("warning_sound"))
+                .description(OptionDescription.of(description("config.darknessutils.option.warning_sound.description")))
                 .binding("minecraft:block.amethyst_block.chime",
                         () -> config.warningSound, value -> config.warningSound = value)
-                .controller(option -> DropdownStringControllerBuilder.create(option)
-                        .values(BuiltInRegistries.SOUND_EVENT.keySet().stream()
-                                .map(Object::toString).sorted().toList())
-                        .allowEmptyValue(false)
-                        .allowAnyValue(false))
+                .controller(option -> () -> new SoundDropdownController(option,
+                        BuiltInRegistries.SOUND_EVENT.keySet().stream()
+                                .map(Object::toString).sorted().toList()))
                 .build());
         return group.build();
     }
 
     private static OptionGroup bossGroup(String id, BossOptions.Entry options) {
         OptionGroup.Builder group = OptionGroup.createBuilder()
-                .name(Component.translatable("config.darknessutils.boss." + id));
+                .name(groupName("config.darknessutils.boss." + id));
         group.option(boolOption("highlight_enabled", true,
                 () -> options.isEnabled, value -> options.isEnabled = value));
         group.option(colorOption("highlight_color", options.color,
@@ -135,6 +159,18 @@ public final class DarknessConfigScreen {
                 .build();
     }
 
+    private static Option<Color> themeColorOption(String id, int defaultValue,
+                                                   Supplier<Integer> getter, Consumer<Integer> setter,
+                                                   String descriptionKey) {
+        return Option.<Color>createBuilder()
+                .name(Component.translatable("config.darknessutils.option." + id))
+                .description(OptionDescription.of(Component.translatable(descriptionKey)))
+                .binding(new Color(defaultValue), () -> new Color(getter.get()),
+                        color -> setter.accept(color.getRGB() & 0xFFFFFF))
+                .controller(option -> ColorControllerBuilder.create(option).allowAlpha(false))
+                .build();
+    }
+
     private static Option<Color> colorOption(String id, int defaultValue,
                                               Supplier<Integer> getter, Consumer<Integer> setter) {
         return Option.<Color>createBuilder()
@@ -144,7 +180,142 @@ public final class DarknessConfigScreen {
                 .build();
     }
 
+    /**
+     * A searchable sound-event dropdown that matches every search term independently.
+     * This lets users search by words in any order instead of requiring one exact
+     * substring from the registry identifier.
+     */
+    private static final class SoundDropdownController extends DropdownStringController {
+        private SoundDropdownController(Option<String> option, List<String> values) {
+            super(option, values, false, false);
+        }
+
+        /**
+         * Search text is not itself a sound ID. Accept it while typing, then resolve
+         * it to a registered sound through getValidValue when the field is committed.
+         */
+        @Override
+        public boolean isValueValid(String value) {
+            return true;
+        }
+
+        @Override
+        protected String getValidValue(String query, int offset) {
+            if (offset == -1) return getString();
+
+            return getAllowedValues(query).stream()
+                    .filter(value -> matchesSoundSearch(value, query))
+                    .sorted(soundSearchComparator(query))
+                    .skip(offset)
+                    .findFirst()
+                    .orElseGet(this::getString);
+        }
+
+        @Override
+        public AbstractWidget provideWidget(YACLScreen screen, Dimension<Integer> widgetDimension) {
+            return new SoundDropdownControllerElement(this, screen, widgetDimension);
+        }
+    }
+
+    private static final class SoundDropdownControllerElement extends DropdownStringControllerElement {
+        private final SoundDropdownController controller;
+
+        private SoundDropdownControllerElement(SoundDropdownController controller, YACLScreen screen,
+                                               Dimension<Integer> widgetDimension) {
+            super(controller, screen, widgetDimension);
+            this.controller = controller;
+        }
+
+        @Override
+        public String getString(String soundId) {
+            return soundDisplayName(soundId);
+        }
+
+        @Override
+        public boolean matchingValue(String soundId) {
+            return matchesSoundSearch(soundId, inputField);
+        }
+
+        @Override
+        public List<String> computeMatchingValues() {
+            return controller.getAllowedValues(inputField).stream()
+                    .filter(value -> matchesSoundSearch(value, inputField))
+                    .sorted(soundSearchComparator(inputField))
+                    .toList();
+        }
+    }
+
+    private static boolean matchesSoundSearch(String soundId, String query) {
+        String normalizedQuery = normalizeSoundSearch(query);
+        if (normalizedQuery.isBlank()) return true;
+
+        String searchableText = normalizeSoundSearch(soundId + " " + soundDisplayName(soundId));
+        for (String term : normalizedQuery.split("\\s+")) {
+            if (!searchableText.contains(term)) return false;
+        }
+        return true;
+    }
+
+    private static String soundDisplayName(String soundId) {
+        String path = soundId.substring(soundId.indexOf(':') + 1);
+        String[] parts = path.split("[._/]+");
+        int start = parts.length > 1 && List.of("block", "entity", "item", "ambient", "music", "ui")
+                .contains(parts[0]) ? 1 : 0;
+
+        StringBuilder name = new StringBuilder();
+        for (int i = start; i < parts.length; i++) {
+            String part = parts[i];
+            if (part.equals("explode")) {
+                part = "explosion";
+            }
+            if (part.endsWith("_block")) {
+                part = part.substring(0, part.length() - "_block".length());
+            }
+            if (part.isBlank()) continue;
+            if (!name.isEmpty()) name.append(' ');
+            name.append(Character.toUpperCase(part.charAt(0)));
+            if (part.length() > 1) name.append(part.substring(1));
+        }
+
+        return name.isEmpty() ? soundId : name.toString();
+    }
+
+    private static Comparator<String> soundSearchComparator(String query) {
+        String normalizedQuery = normalizeSoundSearch(query);
+        return Comparator
+                .comparingInt((String soundId) -> {
+                    String normalizedSound = normalizeSoundSearch(soundId);
+                    if (normalizedSound.equals(normalizedQuery)) return 0;
+                    if (normalizedSound.startsWith(normalizedQuery)) return 1;
+                    return 2;
+                })
+                .thenComparing(String.CASE_INSENSITIVE_ORDER);
+    }
+
+    private static String normalizeSoundSearch(String value) {
+        return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
+    }
+
+    private static Component tabName(String glyph, String translationKey) {
+        Identifier font = Identifier.fromNamespaceAndPath("darknessutils", "icons");
+        return Component.empty()
+                .append(Component.literal(glyph)
+                        .withStyle(style -> style.withFont(new FontDescription.Resource(font))))
+                .append(Component.literal(" "))
+                .append(Component.translatable(translationKey)
+                        .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeTertiaryColor))));
+    }
+
+    private static Component groupName(String translationKey) {
+        return Component.translatable(translationKey)
+                .withStyle(style -> style.withColor(TextColor.fromRgb(DarknessUtils.CONFIG.themeSecondaryColor)));
+    }
+
     private static Component label(String id) {
         return Component.translatable("config.darknessutils.option." + id);
+    }
+
+    private static Component description(String translationKey) {
+        return Component.translatable(translationKey);
     }
 }

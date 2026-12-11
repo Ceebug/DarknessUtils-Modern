@@ -1,16 +1,133 @@
-name: Build
+name: 'CI: Test and build mod'
+# Build and launch-test a universal JAR independently against each supported Minecraft version.
 
 on:
   push:
     branches:
       - main
       - port-26.3-build
+      - fix-lock-overlay-and-config-tab-icons
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  build:
-    name: Build mod
+  build-and-test:
+    name: 'CI: Test and build mod (${{ matrix.minecraft }})'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: "26.3"
+            fabric_api: "0.169.0+26.3"
+            yacl: "3.9.7+26.3-fabric"
+            modmenu: "com.terraformersmc:modmenu:21.0.1"
+          - minecraft: "26.4"
+            fabric_api: "0.169.2+26.4"
+            yacl: "3.9.11+26.4-fabric"
+            modmenu: "maven.modrinth:mOgUt4GM:ZQG3MOK8"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build universal JAR against Minecraft ${{ matrix.minecraft }}
+        run: |
+          chmod +x gradlew
+          build_args=(clean build --no-daemon
+            -Pminecraft_version="${{ matrix.minecraft }}"
+            -Pminecraft_compatibility="26.3-26.4"
+            -Pminecraft_version_range=">=26.3 <=26.4"
+            -Pfabric_api_version="${{ matrix.fabric_api }}"
+            -Pyacl_version="${{ matrix.yacl }}"
+            -Pmodmenu_dependency="${{ matrix.modmenu }}")
+          build_ok=0
+          for attempt in 1 2 3; do
+            if ./gradlew "${build_args[@]}"; then
+              build_ok=1
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle dependency/build attempt $attempt failed; retrying after Maven rate-limit cooldown."
+              sleep 20
+            fi
+          done
+          if [ "$build_ok" -ne 1 ]; then
+            echo "Build failed after three attempts."
+            exit 1
+          fi
+
+          jars=(build/libs/DarknessUtils_*.jar)
+          if [ "${#jars[@]}" -ne 1 ]; then
+            echo "Expected exactly one universal mod JAR, found ${#jars[@]}."
+            printf '%s\n' "${jars[@]}"
+            exit 1
+          fi
+          echo "Built ${jars[0]} against Minecraft ${{ matrix.minecraft }}."
+
+      - name: Install headless graphics dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb mesa-vulkan-drivers libgl1-mesa-dri
+
+      - name: Launch-test the Minecraft ${{ matrix.minecraft }} universal JAR
+        shell: bash
+        run: |
+          chmod +x gradlew
+          set +e
+          # Runtime-only Mixin diagnostics; the built mod JAR is not modified.
+          export JAVA_TOOL_OPTIONS="-Dmixin.debug.verbose=true -Dmixin.debug.export=true -Dmixin.debug.verify=true -Dmixin.debug.countInjections=true -Ddarknessutils.smokeTestYaclMixins=true"
+          echo "Mixin diagnostics enabled: verbose logging, transformed-class export, bytecode verification, and injection counts."
+          timeout --signal=TERM --kill-after=20s 120s ./gradlew --no-daemon runProductionClientSmoke \
+            -Pminecraft_version="${{ matrix.minecraft }}" \
+            -Pminecraft_compatibility="26.3-26.4" \
+            -Pminecraft_version_range=">=26.3 <=26.4" \
+            -Pfabric_api_version="${{ matrix.fabric_api }}" \
+            -Pyacl_version="${{ matrix.yacl }}" \
+            -Pmodmenu_dependency="${{ matrix.modmenu }}" \
+            > client-launch-task.log 2>&1
+          launch_status=$?
+          set -e
+          cat client-launch-task.log
+          if [ "$launch_status" -ne 0 ] && [ "$launch_status" -ne 124 ] && [ "$launch_status" -ne 143 ]; then
+            echo "Production client launcher failed with exit code $launch_status"
+            exit "$launch_status"
+          fi
+
+          log="build/smoke-run/logs/latest.log"
+          if [ ! -f "$log" ]; then
+            echo "Minecraft did not create latest.log"
+            find build/smoke-run -maxdepth 4 -type f -print || true
+            exit 1
+          fi
+
+          cat "$log"
+          grep -Fq "DarknessUtils client initialized" "$log" || {
+            echo "DarknessUtils never reached its client initializer."
+            exit 1
+          }
+          if grep -Eiq "Mixin apply for mod darknessutils failed|Critical injection failure|InvalidInjectionException" "$log"; then
+            echo "Minecraft logged a mod/mixin startup failure."
+            exit 1
+          fi
+
+          echo "Minecraft ${{ matrix.minecraft }} launched successfully with its own universal DarknessUtils JAR."
+
+  upload-mod-jar:
+    name: Upload tested mod JAR
+    needs: build-and-test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -25,18 +142,35 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build
+      - name: Build universal mod JAR for artifact
         run: |
           chmod +x gradlew
-          ./gradlew build
+          build_args=(clean build --no-daemon
+            -Pminecraft_version="26.3"
+            -Pminecraft_compatibility="26.3-26.4"
+            -Pminecraft_version_range=">=26.3 <=26.4"
+            -Pfabric_api_version="0.169.0+26.3"
+            -Pyacl_version="3.9.7+26.3-fabric"
+            -Pmodmenu_dependency="com.terraformersmc:modmenu:21.0.1")
+          build_ok=0
+          for attempt in 1 2 3; do
+            if ./gradlew "${build_args[@]}"; then
+              build_ok=1
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Gradle dependency/build attempt $attempt failed; retrying after Maven rate-limit cooldown."
+              sleep 20
+            fi
+          done
+          if [ "$build_ok" -ne 1 ]; then
+            echo "Artifact build failed after three attempts."
+            exit 1
+          fi
 
-      - name: Upload mod JAR
+      - name: Upload single mod JAR artifact
         uses: actions/upload-artifact@v7
         with:
-          name: DarknessUtils-MC26.3
-          path: |
-            build/libs/*.jar
-            !build/libs/*-sources.jar
+          path: build/libs/DarknessUtils_*.jar
           if-no-files-found: error
           archive: false
-          retention-days: 14

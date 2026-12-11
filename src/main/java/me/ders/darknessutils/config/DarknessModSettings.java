@@ -23,6 +23,11 @@ public class DarknessModSettings {
     public boolean warningSoundEnabled = true;
     public String warningSound = "minecraft:block.amethyst_block.chime";
 
+    // Original DarknessUtils theme palette.
+    public int themePrimaryColor = 0x8955F2;
+    public int themeSecondaryColor = 0xD68EF9;
+    public int themeTertiaryColor = 0xC494F9;
+
     public BossOptions.SkeletonKingOptions skeletonKingOptions = new BossOptions.SkeletonKingOptions();
     public BossOptions.ZombieKingOptions zombieKingOptions = new BossOptions.ZombieKingOptions();
     public BossOptions.NetherKingOptions netherKingOptions = new BossOptions.NetherKingOptions();
@@ -47,7 +52,9 @@ public class DarknessModSettings {
     public static DarknessModSettings createAndLoad() {
         if (Files.notExists(CONFIG_PATH)) {
             DarknessModSettings defaults = new DarknessModSettings();
-            defaults.save();
+            if (!LegacyConfigMigrator.legacyConfigExists() || LegacyConfigMigrator.migrate(defaults)) {
+                defaults.save();
+            }
             return defaults;
         }
         try {

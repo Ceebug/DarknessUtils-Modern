@@ -1,0 +1,32 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "darknessutils:font/locks.png",
+      "ascent": 12,
+      "height": 16,
+      "chars": ["\uE000"]
+    },
+    {
+      "type": "bitmap",
+      "file": "darknessutils:font/warnings.png",
+      "ascent": 12,
+      "height": 16,
+      "chars": ["\uE001"]
+    },
+    {
+      "type": "bitmap",
+      "file": "darknessutils:font/theme_colors.png",
+      "ascent": 12,
+      "height": 16,
+      "chars": ["\uE003"]
+    },
+    {
+      "type": "bitmap",
+      "file": "darknessutils:font/highlighting.png",
+      "ascent": 12,
+      "height": 16,
+      "chars": ["\uE002"]
+    }
+  ]
+}
