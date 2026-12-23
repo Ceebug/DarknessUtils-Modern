@@ -30,7 +30,7 @@ jobs:
             yacl: "3.9.11+26.4-fabric"
             modmenu: "maven.modrinth:mOgUt4GM:ZQG3MOK8"
           - minecraft: "26.4.1"
-            fabric_api: "0.169.5+26.4.1"
+            fabric_api: "0.170.1+26.4.1"
             yacl: "3.9.12+26.4-fabric"
             modmenu: "maven.modrinth:mOgUt4GM:ZQG3MOK8"
 
