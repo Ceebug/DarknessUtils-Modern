@@ -35,5 +35,13 @@
   "suggests": {
     "yet_another_config_lib_v3": ">=3.9.7",
     "modmenu": ">=21.0.1"
+  },
+  "custom": {
+    "mc-publish": {
+      "loaders": [
+        "fabric",
+        "quilt"
+      ]
+    }
   }
 }
