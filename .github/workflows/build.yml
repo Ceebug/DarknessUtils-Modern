@@ -87,7 +87,7 @@ jobs:
             -Pfabric_api_version="${{ matrix.fabric_api }}" \
             -Pyacl_version="${{ matrix.yacl }}" \
             -Pmodmenu_dependency="${{ matrix.modmenu }}"
-          find build/libs -maxdepth 1 -type f -name 'DarknessUtils_*.jar' ! -name '*-sources.jar' -exec cp {} build/quilt-smoke/mods/ \;
+          find build/libs -maxdepth 1 -type f -name 'DarknessUtils_*.jar' ! -name '*-sources.jar' -exec cp {} build/quilt-smoke/mods/ +
 
       - name: Install headless graphics dependencies
         run: |
