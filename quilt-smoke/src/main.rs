@@ -2,11 +2,15 @@ use mc_launcher_core::prelude::*;
 use std::{
     error::Error,
     fs,
+    io::{Error as IoError, ErrorKind},
     path::{Path, PathBuf},
     process::Command,
 };
 
-fn copy_mods(source: &Path, destination: &Path) -> Result<(), Box<dyn Error>> {
+fn copy_mods(
+    source: &Path,
+    destination: &Path,
+) -> std::result::Result<(), Box<dyn Error>> {
     fs::create_dir_all(destination)?;
     for entry in fs::read_dir(source)? {
         let entry = entry?;
@@ -20,10 +24,14 @@ fn copy_mods(source: &Path, destination: &Path) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn main() -> Result<(), Box<dyn Error>> {
+fn main() -> std::result::Result<(), Box<dyn Error>> {
     let mut args = std::env::args().skip(1);
-    let minecraft_version = args.next().ok_or("Missing Minecraft version")?;
-    let workspace = PathBuf::from(args.next().ok_or("Missing workspace path")?);
+    let minecraft_version = args.next().ok_or_else(|| {
+        IoError::new(ErrorKind::InvalidInput, "Missing Minecraft version")
+    })?;
+    let workspace = PathBuf::from(args.next().ok_or_else(|| {
+        IoError::new(ErrorKind::InvalidInput, "Missing workspace path")
+    })?);
 
     let minecraft_dir = workspace.join(".quilt-smoke-minecraft");
     let game_dir = workspace.join("build/quilt-smoke/game");
@@ -59,7 +67,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         .status()?;
 
     if !status.success() {
-        return Err(format!("Quilt client exited with status {status}").into());
+        return Err(IoError::other(format!(
+            "Quilt client exited with status {status}"
+        ))
+        .into());
     }
 
     Ok(())
