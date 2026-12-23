@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build-and-test:
-    name: 'CI: \${{ matrix.loader }} \${{ matrix.minecraft }}'
+    name: 'CI: ${{ matrix.loader }} ${{ matrix.minecraft }}'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -70,23 +70,23 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew clean build --no-daemon \
-            -Pminecraft_version="\${{ matrix.minecraft }}" \
+            -Pminecraft_version="${{ matrix.minecraft }}" \
             -Pminecraft_compatibility="26.3-26.4.1" \
             -Pminecraft_version_range=">=26.3 <=26.4.1" \
-            -Pfabric_api_version="\${{ matrix.fabric_api }}" \
-            -Pyacl_version="\${{ matrix.yacl }}" \
-            -Pmodmenu_dependency="\${{ matrix.modmenu }}"
+            -Pfabric_api_version="${{ matrix.fabric_api }}" \
+            -Pyacl_version="${{ matrix.yacl }}" \
+            -Pmodmenu_dependency="${{ matrix.modmenu }}"
 
       - name: Prepare Quilt runtime mods
         if: matrix.loader == 'quilt'
         run: |
           ./gradlew --no-daemon copyQuiltSmokeMods \
-            -Pminecraft_version="\${{ matrix.minecraft }}" \
+            -Pminecraft_version="${{ matrix.minecraft }}" \
             -Pminecraft_compatibility="26.3-26.4.1" \
             -Pminecraft_version_range=">=26.3 <=26.4.1" \
-            -Pfabric_api_version="\${{ matrix.fabric_api }}" \
-            -Pyacl_version="\${{ matrix.yacl }}" \
-            -Pmodmenu_dependency="\${{ matrix.modmenu }}"
+            -Pfabric_api_version="${{ matrix.fabric_api }}" \
+            -Pyacl_version="${{ matrix.yacl }}" \
+            -Pmodmenu_dependency="${{ matrix.modmenu }}"
           cp build/libs/DarknessUtils_*.jar build/quilt-smoke/mods/
 
       - name: Install headless graphics dependencies
@@ -105,12 +105,12 @@ jobs:
           set +e
           export JAVA_TOOL_OPTIONS="-Dmixin.debug.verbose=true -Dmixin.debug.export=true -Dmixin.debug.verify=true -Dmixin.debug.countInjections=true -Ddarknessutils.smokeTestYaclMixins=true"
           timeout --signal=TERM --kill-after=20s 120s xvfb-run -a ./gradlew --no-daemon runProductionClientSmoke \
-            -Pminecraft_version="\${{ matrix.minecraft }}" \
+            -Pminecraft_version="${{ matrix.minecraft }}" \
             -Pminecraft_compatibility="26.3-26.4.1" \
             -Pminecraft_version_range=">=26.3 <=26.4.1" \
-            -Pfabric_api_version="\${{ matrix.fabric_api }}" \
-            -Pyacl_version="\${{ matrix.yacl }}" \
-            -Pmodmenu_dependency="\${{ matrix.modmenu }}" \
+            -Pfabric_api_version="${{ matrix.fabric_api }}" \
+            -Pyacl_version="${{ matrix.yacl }}" \
+            -Pmodmenu_dependency="${{ matrix.modmenu }}" \
             > client-launch-task.log 2>&1
           launch_status=$?
           set -e
@@ -134,7 +134,7 @@ jobs:
           set +e
           export JAVA_TOOL_OPTIONS="-Dmixin.debug.verbose=true -Dmixin.debug.export=true -Dmixin.debug.verify=true -Dmixin.debug.countInjections=true -Ddarknessutils.smokeTestYaclMixins=true"
           timeout --signal=TERM --kill-after=20s 300s xvfb-run -a cargo run --manifest-path quilt-smoke/Cargo.toml -- \
-            "\${{ matrix.minecraft }}" "$GITHUB_WORKSPACE" > quilt-launch-task.log 2>&1
+            "${{ matrix.minecraft }}" "$GITHUB_WORKSPACE" > quilt-launch-task.log 2>&1
           launch_status=$?
           set -e
           cat quilt-launch-task.log
