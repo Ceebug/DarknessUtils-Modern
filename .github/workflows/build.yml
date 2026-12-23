@@ -7,7 +7,6 @@ on:
       - main
       - port-26.3-build
       - fix-lock-overlay-and-config-tab-icons
-      - test-quilt-compatibility
   pull_request:
   workflow_dispatch:
 
