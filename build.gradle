@@ -108,3 +108,11 @@ tasks.register("runProductionClientSmoke", net.fabricmc.loom.task.prod.ClientPro
     runDir = file("build/smoke-run")
     useXVFB = true
 }
+
+
+// Copy the same runtime mod dependencies used by the Fabric production smoke test
+// so the Quilt Loader smoke test can launch the built production JAR with its dependencies.
+tasks.register("copyQuiltSmokeMods", Copy) {
+    from(configurations.productionRuntimeMods)
+    into(layout.buildDirectory.dir("quilt-smoke/mods"))
+}
