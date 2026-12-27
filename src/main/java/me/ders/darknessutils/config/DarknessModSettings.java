@@ -2,6 +2,9 @@ package me.ders.darknessutils.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -58,13 +61,38 @@ public class DarknessModSettings {
             return defaults;
         }
         try {
-            DarknessModSettings loaded = GSON.fromJson(Files.readString(CONFIG_PATH), DarknessModSettings.class);
-            return loaded == null ? new DarknessModSettings() : loaded;
+            DarknessModSettings defaults = new DarknessModSettings();
+            JsonObject defaultValues = GSON.toJsonTree(defaults).getAsJsonObject();
+            JsonObject savedValues = JsonParser.parseString(Files.readString(CONFIG_PATH)).getAsJsonObject();
+            JsonObject mergedValues = mergeMissingDefaults(defaultValues, savedValues);
+            DarknessModSettings loaded = GSON.fromJson(mergedValues, DarknessModSettings.class);
+            return loaded == null ? defaults : loaded;
         } catch (IOException | RuntimeException exception) {
             System.getLogger("DarknessUtils").log(System.Logger.Level.WARNING,
                     "Could not load darknessutils.json; using default settings.", exception);
             return new DarknessModSettings();
         }
+    }
+
+    /**
+     * Gson does not apply field initializers when deserializing an existing JSON
+     * object. Merge defaults first so configs created by older mod versions keep
+     * working when new settings or nested option groups are added.
+     */
+    private static JsonObject mergeMissingDefaults(JsonObject defaults, JsonObject saved) {
+        JsonObject merged = saved.deepCopy();
+        for (var entry : defaults.entrySet()) {
+            String key = entry.getKey();
+            JsonElement defaultValue = entry.getValue();
+            JsonElement savedValue = merged.get(key);
+
+            if (savedValue == null || savedValue.isJsonNull()) {
+                merged.add(key, defaultValue.deepCopy());
+            } else if (defaultValue.isJsonObject() && savedValue.isJsonObject()) {
+                merged.add(key, mergeMissingDefaults(defaultValue.getAsJsonObject(), savedValue.getAsJsonObject()));
+            }
+        }
+        return merged;
     }
 
     public void save() {
