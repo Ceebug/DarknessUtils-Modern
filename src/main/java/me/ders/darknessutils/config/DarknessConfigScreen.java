@@ -22,10 +22,12 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
 import java.awt.Color;
-import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.function.Supplier;
 
 public final class DarknessConfigScreen {
@@ -125,8 +127,8 @@ public final class DarknessConfigScreen {
                 .binding("minecraft:block.amethyst_block.chime",
                         () -> config.warningSound, value -> config.warningSound = value)
                 .controller(option -> () -> new SoundDropdownController(option,
-                        BuiltInRegistries.SOUND_EVENT.keySet().stream()
-                                .map(Object::toString).sorted().toList()))
+                        soundDisplayNames(BuiltInRegistries.SOUND_EVENT.keySet().stream()
+                                .map(Object::toString).sorted().toList())))
                 .build());
         return group.build();
     }
@@ -181,30 +183,31 @@ public final class DarknessConfigScreen {
     }
 
     /**
-     * A searchable sound-event dropdown that matches every search term independently.
-     * This lets users search by words in any order instead of requiring one exact
-     * substring from the registry identifier.
+     * Uses YACL's built-in dropdown search over readable sound names, then maps
+     * the selected name back to its registry ID for the config value.
      */
     private static final class SoundDropdownController extends DropdownStringController {
-        private SoundDropdownController(Option<String> option, List<String> values) {
-            super(option, values, false, false);
+        private final Map<String, String> soundIdsByName;
+        private final Map<String, String> soundNamesById;
+
+        private SoundDropdownController(Option<String> option, Map<String, String> soundIdsByName) {
+            super(option, new ArrayList<>(soundIdsByName.keySet()), false, false);
+            this.soundIdsByName = soundIdsByName;
+            this.soundNamesById = soundIdsByName.entrySet().stream()
+                    .collect(Collectors.toMap(Map.Entry::getValue, Map.Entry::getKey));
         }
 
         @Override
         public Component formatValue() {
-            return Component.literal(soundDisplayName(getString()));
+            return Component.literal(soundNamesById.getOrDefault(getString(), soundDisplayName(getString())));
         }
 
         @Override
-        protected String getValidValue(String query, int offset) {
-            if (offset == -1) return getString();
-
-            return getAllowedValues(query).stream()
-                    .filter(value -> matchesSoundSearch(value, query))
-                    .sorted(soundSearchComparator(query))
-                    .skip(offset)
-                    .findFirst()
-                    .orElseGet(this::getString);
+        public void setFromString(String value) {
+            String soundId = soundIdsByName.get(value);
+            if (soundId != null) {
+                option().requestSet(soundId);
+            }
         }
 
         @Override
@@ -214,49 +217,32 @@ public final class DarknessConfigScreen {
     }
 
     private static final class SoundDropdownControllerElement extends DropdownStringControllerElement {
-        private final SoundDropdownController controller;
-
         private SoundDropdownControllerElement(SoundDropdownController controller, YACLScreen screen,
                                                Dimension<Integer> widgetDimension) {
             super(controller, screen, widgetDimension);
-            this.controller = controller;
-        }
-
-        @Override
-        public String getString(String soundId) {
-            return soundDisplayName(soundId);
         }
 
         @Override
         protected int getValueColor() {
-            // Search queries are intentionally not registry IDs. Keep YACL's normal
-            // text colour while its own validation resolves the highlighted result.
+            // Search text is not expected to equal a complete sound name while typing.
             return isAvailable() ? -1 : inactiveColor;
-        }
-
-        @Override
-        public boolean matchingValue(String soundId) {
-            return matchesSoundSearch(soundId, inputField);
-        }
-
-        @Override
-        public List<String> computeMatchingValues() {
-            return controller.getAllowedValues(inputField).stream()
-                    .filter(value -> matchesSoundSearch(value, inputField))
-                    .sorted(soundSearchComparator(inputField))
-                    .toList();
         }
     }
 
-    private static boolean matchesSoundSearch(String soundId, String query) {
-        String normalizedQuery = normalizeSoundSearch(query);
-        if (normalizedQuery.isBlank()) return true;
+    private static Map<String, String> soundDisplayNames(List<String> soundIds) {
+        Map<String, String> namesById = new LinkedHashMap<>();
+        Map<String, Long> nameCounts = soundIds.stream()
+                .collect(Collectors.groupingBy(DarknessConfigScreen::soundDisplayName, Collectors.counting()));
 
-        String searchableText = normalizeSoundSearch(soundId + " " + soundDisplayName(soundId));
-        for (String term : normalizedQuery.split("\\s+")) {
-            if (!searchableText.contains(term)) return false;
+        for (String soundId : soundIds) {
+            String displayName = soundDisplayName(soundId);
+            if (nameCounts.getOrDefault(displayName, 0L) > 1) {
+                displayName += " (" + soundId + ")";
+            }
+            namesById.put(displayName, soundId);
         }
-        return true;
+
+        return namesById;
     }
 
     private static String soundDisplayName(String soundId) {
