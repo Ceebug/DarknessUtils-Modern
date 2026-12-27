@@ -198,8 +198,9 @@ public final class DarknessConfigScreen {
         }
 
         @Override
-        public Component formatValue() {
-            return Component.literal(soundNamesById.getOrDefault(getString(), soundDisplayName(getString())));
+        public String getString() {
+            String soundId = option().pendingValue();
+            return soundNamesById.getOrDefault(soundId, soundDisplayName(soundId));
         }
 
         @Override
@@ -212,20 +213,7 @@ public final class DarknessConfigScreen {
 
         @Override
         public AbstractWidget provideWidget(YACLScreen screen, Dimension<Integer> widgetDimension) {
-            return new SoundDropdownControllerElement(this, screen, widgetDimension);
-        }
-    }
-
-    private static final class SoundDropdownControllerElement extends DropdownStringControllerElement {
-        private SoundDropdownControllerElement(SoundDropdownController controller, YACLScreen screen,
-                                               Dimension<Integer> widgetDimension) {
-            super(controller, screen, widgetDimension);
-        }
-
-        @Override
-        protected int getValueColor() {
-            // Search text is not expected to equal a complete sound name while typing.
-            return isAvailable() ? -1 : inactiveColor;
+            return new DropdownStringControllerElement(this, screen, widgetDimension);
         }
     }
 
