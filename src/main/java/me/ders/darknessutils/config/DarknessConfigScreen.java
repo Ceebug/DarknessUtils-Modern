@@ -190,28 +190,6 @@ public final class DarknessConfigScreen {
             super(option, values, false, false);
         }
 
-        /**
-         * Search text is not itself a sound ID. Accept it while typing, then resolve
-         * it to a registered sound through getValidValue when the field is committed.
-         */
-        @Override
-        public boolean isValueValid(String value) {
-            // Search text is allowed while typing; resolve the highlighted result
-            // when the field loses focus.
-            return true;
-        }
-
-        private String resolveSelection(String query, int offset) {
-            return getValidValue(query, offset);
-        }
-
-        @Override
-        public void setFromString(String value) {
-            if (!value.isBlank()) {
-                option().requestSet(getValidValue(value));
-            }
-        }
-
         @Override
         public Component formatValue() {
             return Component.literal(soundDisplayName(getString()));
@@ -250,20 +228,10 @@ public final class DarknessConfigScreen {
         }
 
         @Override
-        public void unfocus() {
-            // YACL resolves the highlighted entry during removeDropdownWidget().
-            // Resolve it first because search text itself is intentionally valid.
-            if (isDropdownVisible() && dropdownWidget != null) {
-                inputField = controller.resolveSelection(inputField, dropdownWidget.selectedIndex());
-            }
-            super.unfocus();
-
-            // The selected registry ID is internal. Start the next search empty and
-            // let formatValue() render the generated name when the field is inactive.
-            inputField = "";
-            caretPos = 0;
-            selectionLength = 0;
-            renderOffset = 0;
+        protected int getValueColor() {
+            // Search queries are intentionally not registry IDs. Keep YACL's normal
+            // text colour while its own validation resolves the highlighted result.
+            return isAvailable() ? -1 : inactiveColor;
         }
 
         @Override
