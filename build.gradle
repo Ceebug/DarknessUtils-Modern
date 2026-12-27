@@ -107,4 +107,21 @@ tasks.register("runProductionClientSmoke", net.fabricmc.loom.task.prod.ClientPro
     mods.from(configurations.productionRuntimeMods)
     runDir = file("build/smoke-run")
     useXVFB = true
+
+    // Exercise loading a config written by an older mod version. Gson otherwise
+    // leaves newly-added nested settings null when their keys are absent.
+    doFirst {
+        def smokeConfig = file("build/smoke-run/config/darknessutils.json")
+        smokeConfig.parentFile.mkdirs()
+        smokeConfig.text = '''
+{
+  "doSlotLocking": false,
+  "playLockSounds": true,
+  "showBossHighlights": false,
+  "skeletonKingOptions": {
+    "isEnabled": false
+  }
+}
+'''
+    }
 }
