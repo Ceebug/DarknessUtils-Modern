@@ -269,22 +269,6 @@ public final class DarknessConfigScreen {
         return name.isEmpty() ? soundId : name.toString();
     }
 
-    private static Comparator<String> soundSearchComparator(String query) {
-        String normalizedQuery = normalizeSoundSearch(query);
-        return Comparator
-                .comparingInt((String soundId) -> {
-                    String normalizedSound = normalizeSoundSearch(soundId);
-                    if (normalizedSound.equals(normalizedQuery)) return 0;
-                    if (normalizedSound.startsWith(normalizedQuery)) return 1;
-                    return 2;
-                })
-                .thenComparing(String.CASE_INSENSITIVE_ORDER);
-    }
-
-    private static String normalizeSoundSearch(String value) {
-        return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
-    }
-
     private static Component tabName(String glyph, String translationKey) {
         Identifier font = Identifier.fromNamespaceAndPath("darknessutils", "icons");
         return Component.empty()
