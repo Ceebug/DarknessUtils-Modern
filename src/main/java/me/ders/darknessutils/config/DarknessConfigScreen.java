@@ -4,13 +4,9 @@ import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.OptionGroup;
-import dev.isxander.yacl3.api.utils.Dimension;
-import dev.isxander.yacl3.gui.AbstractWidget;
-import dev.isxander.yacl3.gui.YACLScreen;
-import dev.isxander.yacl3.gui.controllers.dropdown.DropdownStringController;
-import dev.isxander.yacl3.gui.controllers.dropdown.DropdownStringControllerElement;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.ColorControllerBuilder;
+import dev.isxander.yacl3.api.controller.DropdownStringControllerBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
@@ -22,7 +18,6 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
 import java.awt.Color;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -121,14 +116,27 @@ public final class DarknessConfigScreen {
                 .name(groupName("config.darknessutils.warning.warning_sound"));
         group.option(boolOption("warning_sound_enabled", true,
                 () -> config.warningSoundEnabled, value -> config.warningSoundEnabled = value));
+        Map<String, String> soundIdsByName = soundDisplayNames(
+                BuiltInRegistries.SOUND_EVENT.keySet().stream()
+                        .map(Object::toString).sorted().toList());
+        Map<String, String> soundNamesById = soundIdsByName.entrySet().stream()
+                .collect(Collectors.toMap(Map.Entry::getValue, Map.Entry::getKey));
+        String defaultSoundId = "minecraft:block.amethyst_block.chime";
+        String defaultSoundName = soundNamesById.getOrDefault(defaultSoundId, soundDisplayName(defaultSoundId));
+
         group.option(Option.<String>createBuilder()
                 .name(label("warning_sound"))
                 .description(OptionDescription.of(description("config.darknessutils.option.warning_sound.description")))
-                .binding("minecraft:block.amethyst_block.chime",
-                        () -> config.warningSound, value -> config.warningSound = value)
-                .controller(option -> () -> new SoundDropdownController(option,
-                        soundDisplayNames(BuiltInRegistries.SOUND_EVENT.keySet().stream()
-                                .map(Object::toString).sorted().toList())))
+                .binding(defaultSoundName,
+                        () -> soundNamesById.getOrDefault(config.warningSound, soundDisplayName(config.warningSound)),
+                        selectedName -> {
+                            String soundId = soundIdsByName.get(selectedName);
+                            if (soundId != null) {
+                                config.warningSound = soundId;
+                            }
+                        })
+                .controller(option -> DropdownStringControllerBuilder.create(option)
+                        .values(List.copyOf(soundIdsByName.keySet())))
                 .build());
         return group.build();
     }
@@ -180,41 +188,6 @@ public final class DarknessConfigScreen {
                 .binding(new Color(defaultValue), () -> new Color(getter.get()), color -> setter.accept(color.getRGB() & 0xFFFFFF))
                 .controller(option -> ColorControllerBuilder.create(option).allowAlpha(false))
                 .build();
-    }
-
-    /**
-     * Uses YACL's built-in dropdown search over readable sound names, then maps
-     * the selected name back to its registry ID for the config value.
-     */
-    private static final class SoundDropdownController extends DropdownStringController {
-        private final Map<String, String> soundIdsByName;
-        private final Map<String, String> soundNamesById;
-
-        private SoundDropdownController(Option<String> option, Map<String, String> soundIdsByName) {
-            super(option, new ArrayList<>(soundIdsByName.keySet()), false, false);
-            this.soundIdsByName = soundIdsByName;
-            this.soundNamesById = soundIdsByName.entrySet().stream()
-                    .collect(Collectors.toMap(Map.Entry::getValue, Map.Entry::getKey));
-        }
-
-        @Override
-        public String getString() {
-            String soundId = option().pendingValue();
-            return soundNamesById.getOrDefault(soundId, soundDisplayName(soundId));
-        }
-
-        @Override
-        public void setFromString(String value) {
-            String soundId = soundIdsByName.get(value);
-            if (soundId != null) {
-                option().requestSet(soundId);
-            }
-        }
-
-        @Override
-        public AbstractWidget provideWidget(YACLScreen screen, Dimension<Integer> widgetDimension) {
-            return new DropdownStringControllerElement(this, screen, widgetDimension);
-        }
     }
 
     private static Map<String, String> soundDisplayNames(List<String> soundIds) {
