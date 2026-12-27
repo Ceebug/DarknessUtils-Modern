@@ -4,13 +4,9 @@ import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.Option;
 import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.OptionGroup;
-import dev.isxander.yacl3.api.utils.Dimension;
-import dev.isxander.yacl3.gui.AbstractWidget;
-import dev.isxander.yacl3.gui.YACLScreen;
-import dev.isxander.yacl3.gui.controllers.dropdown.DropdownStringController;
-import dev.isxander.yacl3.gui.controllers.dropdown.DropdownStringControllerElement;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.ColorControllerBuilder;
+import dev.isxander.yacl3.api.controller.DropdownStringControllerBuilder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
@@ -22,10 +18,11 @@ import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
 import java.awt.Color;
-import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 import java.util.function.Supplier;
 
 public final class DarknessConfigScreen {
@@ -119,14 +116,27 @@ public final class DarknessConfigScreen {
                 .name(groupName("config.darknessutils.warning.warning_sound"));
         group.option(boolOption("warning_sound_enabled", true,
                 () -> config.warningSoundEnabled, value -> config.warningSoundEnabled = value));
+        Map<String, String> soundIdsByName = soundDisplayNames(
+                BuiltInRegistries.SOUND_EVENT.keySet().stream()
+                        .map(Object::toString).sorted().toList());
+        Map<String, String> soundNamesById = soundIdsByName.entrySet().stream()
+                .collect(Collectors.toMap(Map.Entry::getValue, Map.Entry::getKey));
+        String defaultSoundId = "minecraft:block.amethyst_block.chime";
+        String defaultSoundName = soundNamesById.getOrDefault(defaultSoundId, soundDisplayName(defaultSoundId));
+
         group.option(Option.<String>createBuilder()
                 .name(label("warning_sound"))
                 .description(OptionDescription.of(description("config.darknessutils.option.warning_sound.description")))
-                .binding("minecraft:block.amethyst_block.chime",
-                        () -> config.warningSound, value -> config.warningSound = value)
-                .controller(option -> () -> new SoundDropdownController(option,
-                        BuiltInRegistries.SOUND_EVENT.keySet().stream()
-                                .map(Object::toString).sorted().toList()))
+                .binding(defaultSoundName,
+                        () -> soundNamesById.getOrDefault(config.warningSound, soundDisplayName(config.warningSound)),
+                        selectedName -> {
+                            String soundId = soundIdsByName.get(selectedName);
+                            if (soundId != null) {
+                                config.warningSound = soundId;
+                            }
+                        })
+                .controller(option -> DropdownStringControllerBuilder.create(option)
+                        .values(List.copyOf(soundIdsByName.keySet())))
                 .build());
         return group.build();
     }
@@ -180,80 +190,20 @@ public final class DarknessConfigScreen {
                 .build();
     }
 
-    /**
-     * A searchable sound-event dropdown that matches every search term independently.
-     * This lets users search by words in any order instead of requiring one exact
-     * substring from the registry identifier.
-     */
-    private static final class SoundDropdownController extends DropdownStringController {
-        private SoundDropdownController(Option<String> option, List<String> values) {
-            super(option, values, false, false);
+    private static Map<String, String> soundDisplayNames(List<String> soundIds) {
+        Map<String, String> namesById = new LinkedHashMap<>();
+        Map<String, Long> nameCounts = soundIds.stream()
+                .collect(Collectors.groupingBy(DarknessConfigScreen::soundDisplayName, Collectors.counting()));
+
+        for (String soundId : soundIds) {
+            String displayName = soundDisplayName(soundId);
+            if (nameCounts.getOrDefault(displayName, 0L) > 1) {
+                displayName += " (" + soundId + ")";
+            }
+            namesById.put(displayName, soundId);
         }
 
-        /**
-         * Search text is not itself a sound ID. Accept it while typing, then resolve
-         * it to a registered sound through getValidValue when the field is committed.
-         */
-        @Override
-        public boolean isValueValid(String value) {
-            return true;
-        }
-
-        @Override
-        protected String getValidValue(String query, int offset) {
-            if (offset == -1) return getString();
-
-            return getAllowedValues(query).stream()
-                    .filter(value -> matchesSoundSearch(value, query))
-                    .sorted(soundSearchComparator(query))
-                    .skip(offset)
-                    .findFirst()
-                    .orElseGet(this::getString);
-        }
-
-        @Override
-        public AbstractWidget provideWidget(YACLScreen screen, Dimension<Integer> widgetDimension) {
-            return new SoundDropdownControllerElement(this, screen, widgetDimension);
-        }
-    }
-
-    private static final class SoundDropdownControllerElement extends DropdownStringControllerElement {
-        private final SoundDropdownController controller;
-
-        private SoundDropdownControllerElement(SoundDropdownController controller, YACLScreen screen,
-                                               Dimension<Integer> widgetDimension) {
-            super(controller, screen, widgetDimension);
-            this.controller = controller;
-        }
-
-        @Override
-        public String getString(String soundId) {
-            return soundDisplayName(soundId);
-        }
-
-        @Override
-        public boolean matchingValue(String soundId) {
-            return matchesSoundSearch(soundId, inputField);
-        }
-
-        @Override
-        public List<String> computeMatchingValues() {
-            return controller.getAllowedValues(inputField).stream()
-                    .filter(value -> matchesSoundSearch(value, inputField))
-                    .sorted(soundSearchComparator(inputField))
-                    .toList();
-        }
-    }
-
-    private static boolean matchesSoundSearch(String soundId, String query) {
-        String normalizedQuery = normalizeSoundSearch(query);
-        if (normalizedQuery.isBlank()) return true;
-
-        String searchableText = normalizeSoundSearch(soundId + " " + soundDisplayName(soundId));
-        for (String term : normalizedQuery.split("\\s+")) {
-            if (!searchableText.contains(term)) return false;
-        }
-        return true;
+        return namesById;
     }
 
     private static String soundDisplayName(String soundId) {
@@ -278,22 +228,6 @@ public final class DarknessConfigScreen {
         }
 
         return name.isEmpty() ? soundId : name.toString();
-    }
-
-    private static Comparator<String> soundSearchComparator(String query) {
-        String normalizedQuery = normalizeSoundSearch(query);
-        return Comparator
-                .comparingInt((String soundId) -> {
-                    String normalizedSound = normalizeSoundSearch(soundId);
-                    if (normalizedSound.equals(normalizedQuery)) return 0;
-                    if (normalizedSound.startsWith(normalizedQuery)) return 1;
-                    return 2;
-                })
-                .thenComparing(String.CASE_INSENSITIVE_ORDER);
-    }
-
-    private static String normalizeSoundSearch(String value) {
-        return value.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
     }
 
     private static Component tabName(String glyph, String translationKey) {
