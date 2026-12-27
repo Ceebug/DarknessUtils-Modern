@@ -196,7 +196,13 @@ public final class DarknessConfigScreen {
          */
         @Override
         public boolean isValueValid(String value) {
-            return value.isBlank() || getAllowedValues().contains(value);
+            // Search text is allowed while typing; resolve the highlighted result
+            // when the field loses focus.
+            return true;
+        }
+
+        private String resolveSelection(String query, int offset) {
+            return getValidValue(query, offset);
         }
 
         @Override
@@ -244,21 +250,14 @@ public final class DarknessConfigScreen {
         }
 
         @Override
-        public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
-            boolean openingDropdown = !isDropdownVisible();
-            boolean handled = super.mouseClicked(event, doubleClick);
-            if (handled && openingDropdown) {
-                // Opening YACL's popup swaps the active Screen. Re-assert text-input
-                // focus after that transition so subsequent characters keep reaching
-                // this field instead of only the first character being accepted.
-                setFocused(true);
-            }
-            return handled;
-        }
-
-        @Override
         public void unfocus() {
+            // YACL resolves the highlighted entry during removeDropdownWidget().
+            // Resolve it first because search text itself is intentionally valid.
+            if (isDropdownVisible() && dropdownWidget != null) {
+                inputField = controller.resolveSelection(inputField, dropdownWidget.selectedIndex());
+            }
             super.unfocus();
+
             // The selected registry ID is internal. Start the next search empty and
             // let formatValue() render the generated name when the field is inactive.
             inputField = "";
